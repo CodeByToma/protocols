@@ -1,0 +1,9 @@
+# Développement local sur le PC : construit et lance l'image comme en prod.
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    restart: unless-stopped

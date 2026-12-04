@@ -1,0 +1,30 @@
+# Production VPS : image déjà construite par GitHub Actions (jamais de build ici).
+services:
+  app:
+    image: ghcr.io/codebytoma/protocols:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    # Publié uniquement en local : Nginx reverse-proxy ; Docker contourne UFW sinon.
+    ports:
+      - "127.0.0.1:3001:3000"
+    mem_limit: 256m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Pour ajouter PostgreSQL plus tard (règle vps-deployment) :
+  # - service postgres:<version>-alpine sur le même compose
+  # - réseau Docker interne uniquement (pas de ports: exposés)
+  # - volume nommé pour les données (jamais dans le conteneur)
+  # - l'app se connecte via le nom du service (ex. postgres:5432)
+  # - migrations Prisma lancées sur le VPS pendant le déploiement, après backup
