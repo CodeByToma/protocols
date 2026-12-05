@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Fraunces, Outfit, IBM_Plex_Mono } from "next/font/google";
 import { ThemeProvider } from "./components/explorer/theme";
 import "./globals.css";
@@ -37,7 +38,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html
       lang="fr"
