@@ -1,19 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #171717;
+  --bg: #f4f7fc;
+  --bg-deep: #e8eef8;
+  --panel: #ffffff;
+  --ink: #0b2b86;
+  --ink-strong: #06206a;
+  --ink-soft: #4a66a4;
+  --ink-muted: #7d96c6;
+  --line: #c8d6ec;
+  --line-soft: #e3e9f3;
+  --accent: #1f5fe0;
+  --accent-soft: #e8effc;
+  --good: #0aa86b;
+  --amber: #e19b00;
+  --danger: #e04b55;
+  --shadow: 0 10px 28px rgba(141, 154, 179, 0.18);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-sans: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b5c8e7 transparent;
+}
+
+::selection {
+  background: rgba(31, 95, 224, 0.2);
+  color: var(--ink-strong);
 }

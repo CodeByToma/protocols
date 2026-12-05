@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { JetBrains_Mono, Syne } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const syne = Syne({
+  variable: "--font-syne",
   subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://protocols.codebytoma.fr"),
-  title: "protocols | CodeByToma",
+  title: "protocols | Voir comment Internet fonctionne",
   description:
-    "Projet open source CodeByToma : protocols, hébergé sur protocols.codebytoma.fr.",
+    "Scène interactive : DNS, TCP, TLS, HTTP, WebSocket, QUIC… Paquets en vol, handshakes pas à pas.",
   openGraph: {
     title: "protocols | CodeByToma",
     description:
-      "Projet open source CodeByToma : protocols, hébergé sur protocols.codebytoma.fr.",
+      "Voir comment Internet fonctionne — protocoles animés, paquets en vol.",
     url: "https://protocols.codebytoma.fr",
     siteName: "CodeByToma",
     locale: "fr_FR",
@@ -32,9 +34,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${syne.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col bg-[var(--bg)] text-[var(--ink)]">
+        {children}
+      </body>
     </html>
   );
 }

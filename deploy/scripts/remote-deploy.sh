@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Lance en root via sudo depuis GitHub Actions : met à jour l'app sur le VPS.
 set -euo pipefail
 
 APP_DIR="/opt/protocols"
