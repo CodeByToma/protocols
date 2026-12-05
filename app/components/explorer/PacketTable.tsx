@@ -23,10 +23,10 @@ export function PacketTable({
   return (
     <div className="flex h-full min-h-0 flex-col bg-[var(--panel)]">
       <div className="flex flex-wrap items-center gap-3 border-b border-[var(--line-soft)] px-4 py-2">
-        <p className="font-display text-sm font-extrabold tracking-[0.08em] text-[var(--ink-strong)]">
-          FLUX DE PAQUETS
+        <p className="font-display text-base font-semibold text-[var(--ink-strong)]">
+          Flux de paquets
         </p>
-        <div className="flex flex-wrap gap-3 font-mono text-[10px] font-semibold text-[var(--ink-soft)]">
+        <div className="flex flex-wrap gap-3 text-xs text-[var(--ink-soft)]">
           {legend.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1.5">
               <span
@@ -40,16 +40,16 @@ export function PacketTable({
       </div>
 
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-collapse font-mono text-[12px]">
+        <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0 bg-[var(--panel)]">
-            <tr className="border-b border-[var(--line-soft)] text-left text-[var(--ink-soft)]">
-              <th className="px-3 py-1.5 font-extrabold">N°</th>
-              <th className="px-2 py-1.5 font-extrabold">TEMPS</th>
-              <th className="px-2 py-1.5 font-extrabold">SOURCE</th>
-              <th className="px-2 py-1.5 font-extrabold">DEST</th>
-              <th className="px-2 py-1.5 font-extrabold">PROTO</th>
-              <th className="px-2 py-1.5 font-extrabold">INFO</th>
-              <th className="px-3 py-1.5 font-extrabold">TAILLE</th>
+            <tr className="border-b border-[var(--line-soft)] text-left text-xs text-[var(--ink-muted)]">
+              <th className="px-3 py-1.5 font-medium">N°</th>
+              <th className="px-2 py-1.5 font-medium">Temps</th>
+              <th className="px-2 py-1.5 font-medium">Source</th>
+              <th className="px-2 py-1.5 font-medium">Dest</th>
+              <th className="px-2 py-1.5 font-medium">Proto</th>
+              <th className="px-2 py-1.5 font-medium">Info</th>
+              <th className="px-3 py-1.5 font-medium">Taille</th>
             </tr>
           </thead>
           <tbody>
@@ -73,7 +73,7 @@ export function PacketTable({
                         ? "bg-[var(--accent-soft)] text-[var(--ink-strong)]"
                         : p.lost
                           ? "text-[var(--ink-muted)] line-through decoration-[var(--danger)]/40"
-                          : "text-[var(--ink-soft)] hover:bg-[#f4f7fd]"
+                          : "text-[var(--ink-soft)] hover:bg-[var(--accent-soft)]"
                     }`}
                   >
                     <td className="px-3 py-1.5">
@@ -88,7 +88,7 @@ export function PacketTable({
                     <td className="px-2 py-1.5">{p.time.toFixed(3)}s</td>
                     <td className="px-2 py-1.5">{resolveAddr(nodes, p.from)}</td>
                     <td className="px-2 py-1.5">{resolveAddr(nodes, p.to)}</td>
-                    <td className="px-2 py-1.5 font-bold">{p.protocol}</td>
+                    <td className="px-2 py-1.5 font-medium">{p.protocol}</td>
                     <td className="max-w-[18rem] truncate px-2 py-1.5">
                       {p.info}
                       {p.lost && (

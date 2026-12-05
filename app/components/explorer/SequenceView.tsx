@@ -1,5 +1,6 @@
 "use client";
 
+import { formatStepTitle } from "@/lib/protocols/format";
 import type { ProtocolDefinition } from "@/lib/protocols/types";
 
 interface SequenceViewProps {
@@ -19,17 +20,17 @@ export function SequenceView({
   const cols = actors.length || 1;
 
   return (
-    <div className="flex h-full flex-col overflow-auto bg-[#f8fbff] p-6">
+    <div className="flex h-full flex-col overflow-auto bg-[var(--stage)] p-6">
       <div
         className="mb-4 grid gap-2 border-b border-[var(--line-soft)] pb-3"
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       >
         {actors.map((n) => (
           <div key={n.id} className="text-center">
-            <p className="font-display text-sm font-extrabold text-[var(--ink-strong)]">
+            <p className="text-sm font-semibold text-[var(--ink-strong)]">
               {n.label}
             </p>
-            <p className="font-mono text-[10px] text-[var(--ink-muted)]">
+            <p className="font-mono text-xs text-[var(--ink-muted)]">
               {n.subtitle}
             </p>
           </div>
@@ -58,21 +59,21 @@ export function SequenceView({
               key={step.id}
               type="button"
               onClick={() => onSelectStep(i)}
-              className={`relative z-10 rounded border px-4 py-3 text-left transition ${
+              className={`relative z-10 rounded-xl border px-4 py-3 text-left transition ${
                 active
-                  ? "border-[var(--accent)] bg-white shadow-[var(--shadow)]"
+                  ? "border-[var(--accent)] bg-[var(--panel)] shadow-[var(--shadow)]"
                   : done
-                    ? "border-[var(--line-soft)] bg-white/70"
-                    : "border-transparent bg-transparent hover:border-[var(--line)] hover:bg-white/80"
+                    ? "border-[var(--line-soft)] bg-[var(--panel)]/70"
+                    : "border-transparent bg-transparent hover:border-[var(--line)] hover:bg-[var(--panel)]/80"
               }`}
             >
               <div className="flex items-baseline gap-3">
-                <span className="font-mono text-xs font-bold text-[var(--accent)]">
+                <span className="text-xs font-semibold text-[var(--accent)]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div>
-                  <p className="font-display text-sm font-extrabold tracking-wide text-[var(--ink-strong)]">
-                    {step.title}
+                  <p className="text-sm font-semibold text-[var(--ink-strong)]">
+                    {formatStepTitle(step.title)}
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                     {step.subtitle}
@@ -84,14 +85,14 @@ export function SequenceView({
                   {step.packets.map((p) => (
                     <span
                       key={p.id}
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                      className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] ${
                         p.lost
                           ? "border-[var(--danger)]/30 text-[var(--danger)]"
-                          : "border-[var(--line)] bg-white text-[var(--ink-soft)]"
+                          : "border-[var(--line)] bg-[var(--panel)] text-[var(--ink-soft)]"
                       }`}
                     >
                       {p.from}→{p.to} · {p.protocol}
-                      {p.lost ? " LOST" : ""}
+                      {p.lost ? " perdu" : ""}
                     </span>
                   ))}
                 </div>

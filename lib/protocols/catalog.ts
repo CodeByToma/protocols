@@ -20,7 +20,7 @@ const WEB_TOPOLOGY: NetworkNode[] = [
   {
     id: "internet",
     label: "Internet",
-    subtitle: "backbone",
+    subtitle: "WWW",
     x: 52,
     y: 22,
     kind: "cloud",

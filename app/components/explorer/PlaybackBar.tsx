@@ -28,13 +28,13 @@ export function PlaybackBar({
   onSpeed,
 }: PlaybackBarProps) {
   return (
-    <div className="flex items-center justify-center gap-2 rounded border border-[var(--line)] bg-[var(--panel)] px-3 py-2 shadow-[var(--shadow)]">
+    <div className="flex items-center justify-center gap-2">
       <label className="relative">
         <span className="sr-only">Vitesse</span>
         <select
           value={speed}
           onChange={(e) => onSpeed(Number(e.target.value) as Speed)}
-          className="appearance-none rounded border border-[var(--line)] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[var(--ink)] outline-none hover:border-[var(--accent)]"
+          className="appearance-none rounded-full bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] outline-none ring-1 ring-[var(--line)] hover:ring-[var(--accent)]"
         >
           {SPEEDS.map((s) => (
             <option key={s} value={s}>
@@ -48,7 +48,7 @@ export function PlaybackBar({
         type="button"
         onClick={onBack}
         disabled={!canBack}
-        className="rounded border border-[var(--line)] px-2.5 py-1.5 text-[var(--ink)] transition hover:bg-[var(--accent-soft)] disabled:opacity-30"
+        className="rounded-full bg-[var(--bg)] px-2.5 py-1.5 text-[var(--ink)] transition hover:text-[var(--accent)] disabled:opacity-30"
         aria-label="Étape précédente"
       >
         ‹
@@ -57,26 +57,26 @@ export function PlaybackBar({
       <button
         type="button"
         onClick={onTogglePlay}
-        className="rounded bg-[var(--accent)] px-5 py-2 font-display text-xs font-extrabold tracking-[0.18em] text-white shadow-[0_6px_18px_rgba(31,95,224,0.28)] transition hover:brightness-110"
+        className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-[var(--panel)] transition hover:brightness-110"
       >
-        {playing ? "PAUSE" : "PLAY"}
+        {playing ? "Pause" : "Lancer"}
       </button>
 
       <button
         type="button"
         onClick={onStep}
         disabled={!canForward}
-        className="rounded border border-[var(--line)] px-3 py-1.5 font-display text-xs font-extrabold tracking-wider text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30"
+        className="rounded-full bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] ring-1 ring-[var(--line)] transition hover:ring-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30"
       >
-        STEP
+        Pas à pas
       </button>
 
       <button
         type="button"
         onClick={onReset}
-        className="rounded border border-[var(--line)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-soft)] transition hover:bg-[var(--accent-soft)]"
+        className="rounded-full bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] transition hover:text-[var(--accent)]"
         aria-label="Réinitialiser"
-        title="Reset (R)"
+        title="Réinitialiser"
       >
         ↺
       </button>

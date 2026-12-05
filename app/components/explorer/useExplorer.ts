@@ -2,23 +2,31 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getProtocol, PROTOCOLS } from "@/lib/protocols/catalog";
+import { hopCount } from "@/lib/protocols/routing";
 import type { PacketEvent, ProtocolDefinition } from "@/lib/protocols/types";
 
 export type ViewMode = "network" | "sequence";
 export type Speed = 0.5 | 1 | 1.5 | 2;
 
 const STEP_MS: Record<Speed, number> = {
-  0.5: 2200,
-  1: 1400,
-  1.5: 900,
-  2: 600,
+  0.5: 4200,
+  1: 2800,
+  1.5: 1800,
+  2: 1200,
 };
+
+/** Time for one packet to finish its multi-hop flight (ms). */
+export function packetFlightMs(packet: PacketEvent, speed: Speed): number {
+  const hops = hopCount(packet.from, packet.to);
+  const base = packet.lost ? 900 + hops * 420 : 1200 + hops * 560;
+  return Math.round(base / speed);
+}
 
 export function useExplorer() {
   const [protocolId, setProtocolId] = useState(PROTOCOLS[0].id);
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<Speed>(1);
+  const [speed, setSpeed] = useState<Speed>(0.5);
   const [view, setView] = useState<ViewMode>("network");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -110,16 +118,23 @@ export function useExplorer() {
     clearTimer();
     if (!playing) return;
 
+    const packets = step.packets;
+    const flightBudget = packets.reduce(
+      (sum, pkt) => sum + packetFlightMs(pkt, speed) + 280,
+      0,
+    );
+    const wait = Math.max(STEP_MS[speed], flightBudget + 400);
+
     timerRef.current = setTimeout(() => {
       if (stepIndex >= protocol.steps.length - 1) {
         setPlaying(false);
         return;
       }
       goToStep(stepIndex + 1);
-    }, STEP_MS[speed]);
+    }, wait);
 
     return clearTimer;
-  }, [playing, stepIndex, speed, protocol.steps.length, goToStep]);
+  }, [playing, stepIndex, speed, protocol.steps.length, goToStep, step.packets]);
 
   useEffect(() => {
     const packets = step.packets;
@@ -127,14 +142,29 @@ export function useExplorer() {
       setFlyingPacket(null);
       return;
     }
-    setFlyingPacket(packets[0]);
-    if (packets.length === 1) return;
 
-    const timers = packets.slice(1).map((pkt, i) =>
-      setTimeout(() => setFlyingPacket(pkt), (i + 1) * 320),
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [step]);
+    let cancelled = false;
+    const timers: Array<ReturnType<typeof setTimeout>> = [];
+
+    const playSequence = async () => {
+      for (let i = 0; i < packets.length; i++) {
+        if (cancelled) return;
+        const pkt = packets[i];
+        setFlyingPacket(pkt);
+        const wait = packetFlightMs(pkt, speed) + 220;
+        await new Promise<void>((resolve) => {
+          const id = setTimeout(resolve, wait);
+          timers.push(id);
+        });
+      }
+    };
+
+    void playSequence();
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [step, speed]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
