@@ -2,68 +2,71 @@
 
 <br />
 
-# protocols
+# Protocols
 
-### Voir comment Internet fonctionne — en 3D
+### Voir comment Internet fonctionne
 
-DNS qui résout. TCP qui négocie. TLS qui verrouille. HTTP qui répond.  
-Des paquets qui voyagent. Un réseau qui s’anime sous tes yeux.
+Un explorateur interactif des protocoles réseau.  
+Paquets en vol, handshakes pas à pas, schémas animés — pour comprendre vraiment ce qui se passe entre un client et un serveur.
+
+<br />
+
+[![Live](https://img.shields.io/badge/live-protocols.codebytoma.fr-0f766e?style=flat-square&logo=vercel&logoColor=white)](https://protocols.codebytoma.fr)
+[![Stars](https://img.shields.io/github/stars/CodeByToma/protocols?style=flat-square&color=fbbf24)](https://github.com/CodeByToma/protocols/stargazers)
+[![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+
+<br />
+
+[**Essayer en ligne →**](https://protocols.codebytoma.fr)
+&nbsp;·&nbsp;
+[⭐ Star](https://github.com/CodeByToma/protocols/stargazers)
+&nbsp;·&nbsp;
+[CodeByToma](https://codebytoma.fr)
 
 <br />
 
 <img
-  src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&duration=3000&pause=1200&color=71717A&center=true&vCenter=true&width=560&height=28&lines=DNS+%E2%86%92+TCP+%E2%86%92+TLS+%E2%86%92+HTTP;paquets+en+vol+%C2%B7+handshakes+live;apprendre+les+r%C3%A9seaux+en+regardant"
-  alt="Flux protocolaire animé"
+  src="./docs/preview.png"
+  alt="Protocols — explorateur HTTP avec schéma réseau, lecture pas à pas et explications"
+  width="920"
 />
-
-<br />
-
-[![Live](https://img.shields.io/badge/live-protocols.codebytoma.fr-18181b?style=flat-square&logo=vercel&logoColor=white)](https://protocols.codebytoma.fr)
-[![Stars](https://img.shields.io/github/stars/CodeByToma/protocols?style=flat-square&color=fbbf24)](https://github.com/CodeByToma/protocols/stargazers)
-[![Forks](https://img.shields.io/github/forks/CodeByToma/protocols?style=flat-square)](https://github.com/CodeByToma/protocols/fork)
-[![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
-
-<br />
-
-<a href="https://protocols.codebytoma.fr"><strong>Essayer en ligne →</strong></a>
-&nbsp;·&nbsp;
-<a href="https://github.com/CodeByToma/protocols/stargazers"><strong>⭐ Star</strong></a>
-&nbsp;·&nbsp;
-<a href="https://codebytoma.fr">CodeByToma</a>
 
 </div>
 
 <br />
 
-<!--
-  📸 Démo visuelle — à brancher dès que prêt :
-  mets un GIF / capture dans docs/demo.gif puis décommente :
-
-  <p align="center">
-    <img src="./docs/demo.gif" alt="Demo protocols — scène 3D" width="860" />
-  </p>
--->
-
-<p align="center">
-  <img
-    src="https://img.shields.io/badge/%F0%9F%93%B8_Demo_GIF_bient%C3%B4t_ici-27272a?style=for-the-badge&labelColor=18181b"
-    alt="Placeholder démo"
-  />
-</p>
-
-<br />
-
 ## Pourquoi
 
-Les protocoles, c’est souvent du texte abstrait.  
-Ici, tu **vois** le chemin d’une requête — machine par machine, paquet par paquet.
+Les protocoles, c’est souvent du texte abstrait : RFC, diagrammes figés, slides.  
+**Protocols** rend le réseau tangible — tu *vois* le chemin d’une requête, machine par machine, paquet par paquet.
 
 | | |
 | --- | --- |
-| **Scène 3D** | Clients, serveurs, routeurs et flux dans l’espace |
-| **Pas à pas** | Chaque handshake, chaque hop, expliqué |
-| **Vrai Internet** | DNS, TCP, TLS, HTTP, WebSocket, QUIC… |
-| **Open source** | Fork, explore, contribue |
+| **Schéma réseau** | Client → routeur → Internet → DNS / serveur, avec flèches et paquets en mouvement |
+| **Pas à pas** | Chaque étape d’un scénario (handshake, résolution, échange…) expliquée |
+| **Vue séquence** | Diagramme de messages pour suivre qui parle à qui |
+| **Fiche protocole** | Couche OSI, port, transport, format, référence RFC |
+| **12 scénarios** | Du DNS classique à MQTT, SSE et gRPC |
+
+<br />
+
+## Scénarios inclus
+
+| Protocole | Rôle | Couche |
+| --- | --- | --- |
+| **HTTP** | Requête / réponse web | Application |
+| **HTTPS** | HTTP + TLS | Sécurité |
+| **HTTP/2** | Multiplexage binaire | Application |
+| **DNS** | Nom → adresse IP | Cœur |
+| **TCP** | Transport fiable, handshake | Transport |
+| **UDP** | Datagrammes sans connexion | Transport |
+| **TLS** | Chiffrement de la session | Sécurité |
+| **QUIC** | HTTP/3 sur UDP | Transport |
+| **WebSocket** | Canal bidirectionnel | Application |
+| **SSE** | Events serveur → client | Application |
+| **MQTT** | Pub / sub IoT | Application |
+| **gRPC** | RPC sur HTTP/2 | Application |
 
 <br />
 
@@ -72,14 +75,14 @@ Ici, tu **vois** le chemin d’une requête — machine par machine, paquet par 
 ```bash
 git clone https://github.com/CodeByToma/protocols.git
 cd protocols
-cp .env.example .env
-npm ci && npm run dev
+npm ci
+npm run dev
 ```
 
-→ [http://localhost:3000](http://localhost:3000)
+Ouvre [http://localhost:3000](http://localhost:3000).
 
 <details>
-<summary>Docker</summary>
+<summary><strong>Docker</strong></summary>
 
 ```bash
 cp .env.example .env
@@ -88,25 +91,82 @@ docker compose up --build
 
 </details>
 
+<details>
+<summary><strong>Scripts utiles</strong></summary>
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production |
+| `npm run start` | Serveur après build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript (`tsc --noEmit`) |
+
+</details>
+
+<br />
+
+## Comment ça marche
+
+1. Choisis un protocole dans le catalogue.
+2. Lance la lecture (**Lancer**) ou avance **Pas à pas**.
+3. Suis les paquets sur le schéma, lis l’explication de l’étape, ouvre l’onglet **Paquets** pour le détail wire.
+
+Raccourci clavier : `Espace` pour play / pause.
+
 <br />
 
 ## Stack
 
-Next.js · TypeScript · Tailwind · scène 3D · Docker · Nginx · GitHub Actions
-
-Déploiement → [DEPLOIEMENT.md](./DEPLOIEMENT.md)
+- **App** — Next.js 16, React 19, TypeScript, Tailwind CSS 4
+- **Visualisation** — schéma isométrique SVG (zoom / pan), vue séquence
+- **Ops** — Docker, Compose, scripts de déploiement dans [`deploy/`](./deploy/)
+- **CI** — GitHub Actions
 
 <br />
+
+## Structure
+
+```text
+protocols/
+├── app/                  # App Router Next.js
+│   └── components/
+│       └── explorer/     # Shell, schéma, playback, panneaux
+├── lib/
+│   └── protocols/        # Catalogue, types, routage des hops
+├── deploy/               # Scripts & config de déploiement
+├── docs/                 # Visuels README
+└── docker-compose*.yml
+```
+
+<br />
+
+## Contribuer
+
+Les PRs sont les bienvenues — bugfix, nouveau scénario, amélioration UX, docs.
+
+1. Fork le repo
+2. Crée une branche (`feat/…`, `fix/…`)
+3. `npm ci && npm run lint && npm run typecheck`
+4. Ouvre une pull request
+
+Idées utiles : nouveaux protocoles, meilleure accessibilité, captures / GIF de démo, i18n.
+
+<br />
+
+## Licence
+
+MIT © [CodeByToma](https://codebytoma.fr)
 
 ---
 
 <div align="center">
 
-Si **protocols** t’aide à comprendre (ou à enseigner) le réseau —  
+Si **Protocols** t’aide à comprendre (ou à enseigner) le réseau —  
 une ⭐ fait vraiment la diff.
 
 <br />
 
-MIT © [CodeByToma](https://codebytoma.fr)
+[protocols.codebytoma.fr](https://protocols.codebytoma.fr) · [GitHub](https://github.com/CodeByToma/protocols) · [codebytoma.fr](https://codebytoma.fr)
 
 </div>
