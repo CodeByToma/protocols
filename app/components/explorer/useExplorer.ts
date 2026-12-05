@@ -138,10 +138,7 @@ export function useExplorer() {
 
   useEffect(() => {
     const packets = step.packets;
-    if (!packets.length) {
-      setFlyingPacket(null);
-      return;
-    }
+    if (!packets.length) return;
 
     let cancelled = false;
     const timers: Array<ReturnType<typeof setTimeout>> = [];
@@ -197,7 +194,7 @@ export function useExplorer() {
     view,
     sidebarOpen,
     search,
-    flyingPacket,
+    flyingPacket: step.packets.length === 0 ? null : flyingPacket,
     visiblePackets,
     filteredProtocols,
     setSpeed,
