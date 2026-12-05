@@ -1,11 +1,9 @@
-# Vérifie le code sur les PR et les pushes hors main (main passe par le déploiement).
+# Vérifie le code uniquement sur les PR vers main (le push sur main déclenche Deploy).
 name: CI
 
 on:
   pull_request:
-  push:
-    branches-ignore:
-      - main
+    branches: [main]
 
 jobs:
   check:
