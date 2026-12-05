@@ -285,6 +285,11 @@ export function IsometricNetwork({
     });
   }, [step.activeLinks, flyingPacket, boxes]);
 
+  const activeLaneKeys = useMemo(
+    () => new Set(activeLanes.map((lane) => lane.key)),
+    [activeLanes],
+  );
+
   const highlight = useMemo(() => {
     const set = new Set<NodeId>(step.highlight);
     route?.forEach((id) => set.add(id));
@@ -418,10 +423,19 @@ export function IsometricNetwork({
         <g
           transform={`translate(${cx + pan.x} ${cy + pan.y}) scale(${zoom}) translate(${-cx} ${-cy})`}
         >
+          {/* Idle rails stay hidden while a live arrow occupies the same hop. */}
           <g aria-hidden>
-            {lanes.map((lane) => (
-              <path key={lane.key} d={roundedPath(lane.points)} className="iso-lane" fill="none" />
-            ))}
+            {lanes.map((lane) => {
+              if (activeLaneKeys.has(lane.key)) return null;
+              return (
+                <path
+                  key={lane.key}
+                  d={roundedPath(lane.points)}
+                  className="iso-lane"
+                  fill="none"
+                />
+              );
+            })}
           </g>
 
           <g aria-hidden>
@@ -499,7 +513,7 @@ export function IsometricNetwork({
           aria-label="Zoom arrière"
           onClick={() => setZoom((z) => clampZoom(z / 1.15))}
         >
-          −
+          -
         </button>
         <span className="min-w-[2.75rem] text-center font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
           {Math.round(zoom * 100)}%

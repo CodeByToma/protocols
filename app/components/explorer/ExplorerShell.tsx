@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { KIND_COLOR } from "@/lib/protocols/colors";
 import { formatStepTitle } from "@/lib/protocols/format";
+import { GitHubStars } from "./GitHubStars";
 import { InfoPanel } from "./InfoPanel";
 import { NetworkScene } from "./NetworkScene";
 import { PlaybackBar } from "./PlaybackBar";
@@ -72,15 +73,15 @@ export function ExplorerShell() {
           </span>
         </button>
 
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--ink-strong)] text-[var(--panel)] shadow-[var(--shadow-soft)]">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--ink-strong)] text-[var(--panel)] shadow-[var(--shadow-soft)]">
             <BrandMark />
           </div>
           <div className="min-w-0">
-            <h1 className="font-display text-[1.3rem] font-semibold leading-none tracking-tight text-[var(--ink-strong)]">
-              protocols
+            <h1 className="font-display text-[1.85rem] font-semibold leading-none tracking-tight text-[var(--ink-strong)] sm:text-[2.05rem]">
+              Protocols
             </h1>
-            <p className="mt-1 truncate text-[11px] tracking-wide text-[var(--ink-muted)]">
+            <p className="mt-1.5 truncate text-xs tracking-wide text-[var(--ink-muted)]">
               by CodeByToma · voir comment Internet fonctionne
             </p>
           </div>
@@ -120,6 +121,7 @@ export function ExplorerShell() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <GitHubStars />
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -269,7 +271,7 @@ export function ExplorerShell() {
 
 function BrandMark() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
       <circle cx="6" cy="12" r="2.2" fill="currentColor" />
       <circle cx="18" cy="7" r="2.2" fill="currentColor" />
       <circle cx="18" cy="17" r="2.2" fill="currentColor" />
