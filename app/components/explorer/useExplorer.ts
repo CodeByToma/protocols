@@ -2,25 +2,21 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getProtocol, PROTOCOLS } from "@/lib/protocols/catalog";
-import { hopCount } from "@/lib/protocols/routing";
+import {
+  computeStepDurationMs,
+  nextAutoplayIndex,
+  PACKET_GAP_MS,
+  packetFlightMs,
+  playStartIndex,
+  type PlaybackSpeed,
+} from "@/lib/protocols/playback";
 import type { PacketEvent, ProtocolDefinition } from "@/lib/protocols/types";
 
 export type ViewMode = "network" | "sequence";
-export type Speed = 0.5 | 1 | 1.5 | 2;
+export type Speed = PlaybackSpeed;
 
-const STEP_MS: Record<Speed, number> = {
-  0.5: 4200,
-  1: 2800,
-  1.5: 1800,
-  2: 1200,
-};
-
-/** Time for one packet to finish its multi-hop flight (ms). */
-export function packetFlightMs(packet: PacketEvent, speed: Speed): number {
-  const hops = hopCount(packet.from, packet.to);
-  const base = packet.lost ? 900 + hops * 420 : 1200 + hops * 560;
-  return Math.round(base / speed);
-}
+/** @deprecated Prefer importing from `@/lib/protocols/playback`. */
+export { packetFlightMs };
 
 export function useExplorer() {
   const [protocolId, setProtocolId] = useState(PROTOCOLS[0].id);
@@ -31,12 +27,17 @@ export function useExplorer() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [flyingPacket, setFlyingPacket] = useState<PacketEvent | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const stepIndexRef = useRef(stepIndex);
 
   const protocol: ProtocolDefinition = useMemo(
     () => getProtocol(protocolId),
     [protocolId],
   );
+
+  useEffect(() => {
+    stepIndexRef.current = stepIndex;
+  }, [stepIndex]);
 
   const step = protocol.steps[stepIndex] ?? protocol.steps[0];
 
@@ -59,15 +60,7 @@ export function useExplorer() {
     );
   }, [search]);
 
-  const clearTimer = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  };
-
   const selectProtocol = useCallback((id: string) => {
-    clearTimer();
     setPlaying(false);
     setProtocolId(id);
     setStepIndex(0);
@@ -85,57 +78,58 @@ export function useExplorer() {
   );
 
   const reset = useCallback(() => {
-    clearTimer();
     setPlaying(false);
     setStepIndex(0);
     setFlyingPacket(null);
   }, []);
 
   const stepForward = useCallback(() => {
-    if (stepIndex >= protocol.steps.length - 1) {
+    setPlaying(false);
+    if (stepIndexRef.current >= protocol.steps.length - 1) return;
+    goToStep(stepIndexRef.current + 1);
+  }, [goToStep, protocol.steps.length]);
+
+  const stepBack = useCallback(() => {
+    setPlaying(false);
+    if (stepIndexRef.current <= 0) return;
+    goToStep(stepIndexRef.current - 1);
+  }, [goToStep]);
+
+  /** Start or pause autoplay — steps advance on their own while playing. */
+  const togglePlay = useCallback(() => {
+    if (playing) {
       setPlaying(false);
       return;
     }
-    goToStep(stepIndex + 1);
-  }, [goToStep, protocol.steps.length, stepIndex]);
-
-  const stepBack = useCallback(() => {
-    if (stepIndex <= 0) return;
-    goToStep(stepIndex - 1);
-  }, [goToStep, stepIndex]);
-
-  const togglePlay = useCallback(() => {
-    if (stepIndex >= protocol.steps.length - 1) {
-      setStepIndex(0);
-      setFlyingPacket(protocol.steps[0]?.packets[0] ?? null);
-      setPlaying(true);
-      return;
+    const start = playStartIndex(stepIndexRef.current, protocol.steps.length);
+    if (start !== stepIndexRef.current) {
+      setStepIndex(start);
+      setFlyingPacket(protocol.steps[start]?.packets[0] ?? null);
     }
-    setPlaying((p) => !p);
-  }, [protocol.steps, stepIndex]);
+    setPlaying(true);
+  }, [playing, protocol.steps]);
 
+  // Autoplay: after the step's packets have had time to fly, go to the next step.
   useEffect(() => {
-    clearTimer();
     if (!playing) return;
 
-    const packets = step.packets;
-    const flightBudget = packets.reduce(
-      (sum, pkt) => sum + packetFlightMs(pkt, speed) + 280,
-      0,
-    );
-    const wait = Math.max(STEP_MS[speed], flightBudget + 400);
-
-    timerRef.current = setTimeout(() => {
-      if (stepIndex >= protocol.steps.length - 1) {
+    const wait = computeStepDurationMs(step.packets, speed);
+    const timer = setTimeout(() => {
+      const next = nextAutoplayIndex(
+        stepIndexRef.current,
+        protocol.steps.length,
+      );
+      if (next === null) {
         setPlaying(false);
         return;
       }
-      goToStep(stepIndex + 1);
+      goToStep(next);
     }, wait);
 
-    return clearTimer;
+    return () => clearTimeout(timer);
   }, [playing, stepIndex, speed, protocol.steps.length, goToStep, step.packets]);
 
+  // Animate packets for the current step, one after another.
   useEffect(() => {
     const packets = step.packets;
     if (!packets.length) return;
@@ -148,7 +142,7 @@ export function useExplorer() {
         if (cancelled) return;
         const pkt = packets[i];
         setFlyingPacket(pkt);
-        const wait = packetFlightMs(pkt, speed) + 220;
+        const wait = packetFlightMs(pkt, speed) + PACKET_GAP_MS;
         await new Promise<void>((resolve) => {
           const id = setTimeout(resolve, wait);
           timers.push(id);
@@ -166,7 +160,7 @@ export function useExplorer() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.code === "Space") {
         e.preventDefault();
         togglePlay();

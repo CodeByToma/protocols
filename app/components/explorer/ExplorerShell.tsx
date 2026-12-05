@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { KIND_COLOR } from "@/lib/protocols/colors";
 import { formatStepTitle } from "@/lib/protocols/format";
+import { CodeByTomaLogo } from "./CodeByTomaLogo";
 import { GitHubStars } from "./GitHubStars";
 import { InfoPanel } from "./InfoPanel";
 import { NetworkScene } from "./NetworkScene";
@@ -24,24 +25,13 @@ export function ExplorerShell() {
   const { theme, setTheme } = useTheme();
   const setSidebarOpen = ex.setSidebarOpen;
 
-  const togglePlay = ex.togglePlay;
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "Escape") setSidebarOpen(false);
-      if (
-        e.code === "Space" &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement) &&
-        !(e.target instanceof HTMLSelectElement)
-      ) {
-        e.preventDefault();
-        togglePlay();
-      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [setSidebarOpen, togglePlay]);
+  }, [setSidebarOpen]);
 
   const legend = ex.protocol.legend ?? DEFAULT_LEGEND;
   const osi = ex.protocol.meta.osi;
@@ -120,7 +110,7 @@ export function ExplorerShell() {
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2.5">
           <GitHubStars />
           <button
             type="button"
@@ -131,12 +121,7 @@ export function ExplorerShell() {
           >
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>
-          <a
-            href="https://codebytoma.fr"
-            className="hidden rounded-xl bg-[var(--ink-strong)] px-3.5 py-2 text-xs font-medium text-[var(--panel)] transition hover:bg-[var(--accent)] sm:inline-flex"
-          >
-            codebytoma.fr
-          </a>
+          <CodeByTomaLogo size={48} />
         </div>
       </header>
 
@@ -180,7 +165,7 @@ export function ExplorerShell() {
           />
         </div>
 
-        <div className="grid min-h-0 min-w-0 grid-rows-[minmax(16rem,1fr)_clamp(11rem,30vh,17rem)] gap-3">
+        <div className="grid min-h-0 min-w-0 grid-rows-[minmax(18rem,1fr)_clamp(10rem,26vh,15rem)] gap-3">
           <main className="shell-card relative flex min-h-0 min-w-0 flex-col">
             <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--line-soft)] px-4 py-2.5">
               <div

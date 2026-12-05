@@ -411,6 +411,32 @@ body {
   overflow: hidden;
 }
 
+/* Clickable affordance */
+button:not(:disabled),
+a[href],
+summary,
+select,
+label[for],
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"],
+[role="menuitem"],
+.tab-btn,
+.transport-icon:not(:disabled),
+.transport-play,
+.transport-chip:not(:disabled),
+.iso-zoom-btn:not(:disabled),
+.cbt-logo {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"],
+.transport-icon:disabled,
+.transport-chip:disabled,
+.iso-zoom-btn:disabled {
+  cursor: not-allowed;
+}
+
 .transport-icon {
   display: grid;
   place-items: center;
@@ -552,6 +578,70 @@ body {
   font-weight: 600;
   letter-spacing: 0.02em;
   font-family: var(--font-plex), monospace;
+}
+.iso-packet-detail {
+  fill: #fff;
+  font-size: 8.5px;
+  font-family: var(--font-plex), monospace;
+  opacity: 0.92;
+}
+.iso-callout {
+  pointer-events: none;
+  animation: iso-callout-in 280ms ease-out both;
+}
+.iso-callout-card {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1.25;
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08));
+}
+.iso-callout-tip {
+  fill: var(--panel);
+  stroke: var(--line);
+  stroke-width: 1.25;
+}
+.iso-callout-text {
+  fill: var(--ink-strong);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-outfit), sans-serif;
+}
+.iso-callout-detail {
+  fill: var(--accent);
+  font-size: 10px;
+  font-family: var(--font-plex), monospace;
+}
+.iso-callout-chrome {
+  fill: var(--bg-deep);
+  stroke: var(--line-soft);
+  stroke-width: 1;
+}
+.iso-callout-url {
+  fill: var(--ink-soft);
+  font-size: 9px;
+  font-family: var(--font-plex), monospace;
+}
+.iso-callout-dot.r {
+  fill: #f87171;
+}
+.iso-callout-dot.y {
+  fill: #fbbf24;
+}
+.iso-callout-dot.g {
+  fill: #34d399;
+}
+@keyframes iso-callout-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iso-callout {
+    animation: none;
+  }
 }
 
 .glyph polygon,
@@ -702,4 +792,80 @@ body {
   height: 2px;
   border-radius: 2px;
   background: var(--accent);
+}
+
+/* —— CodeByToma seal —— */
+.cbt-logo {
+  flex-shrink: 0;
+  border-radius: 999px;
+  outline: none;
+  transition: transform 0.25s ease;
+}
+.cbt-logo:focus-visible {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+}
+.cbt-logo:hover {
+  transform: scale(1.08);
+}
+.cbt-logo-glow {
+  position: absolute;
+  inset: -18%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  filter: blur(12px);
+  opacity: 0.35;
+  animation: cbt-glow 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.cbt-logo-disk {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  outline: 1px solid var(--line-soft);
+  animation: cbt-spin 18s linear infinite;
+  transition: box-shadow 0.25s ease, animation-duration 0.25s ease;
+}
+.cbt-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.cbt-logo:hover .cbt-logo-disk {
+  box-shadow: var(--shadow);
+  animation-duration: 8s;
+}
+.cbt-logo:hover .cbt-logo-glow {
+  opacity: 0.55;
+}
+
+@keyframes cbt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cbt-glow {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbt-logo-disk,
+  .cbt-logo-glow {
+    animation: none;
+  }
 }

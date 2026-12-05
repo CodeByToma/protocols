@@ -12,6 +12,7 @@ import {
 } from "react";
 import { KIND_COLOR } from "@/lib/protocols/colors";
 import { expandRoute, routeLinks } from "@/lib/protocols/routing";
+import { sceneForStep } from "@/lib/protocols/scenes";
 import type {
   NetworkNode,
   NodeId,
@@ -19,6 +20,7 @@ import type {
   ProtocolStep,
 } from "@/lib/protocols/types";
 import { GlyphDevice, GLYPH_BOUNDS, glyphKind } from "./glyphs";
+import { SceneCallouts, calloutBounds } from "./SceneCallouts";
 
 type Pt = [number, number];
 type LabelSide = "below" | "right";
@@ -107,8 +109,11 @@ function labelAnchor(box: NodeBox): { x: number; y: number; anchor: "middle" | "
   return { x: box.cx, y: box.cy + box.hh + 18, anchor: "middle" };
 }
 
-/** Content bounds including labels, so nothing is ever clipped by the frame. */
-function fitBounds(boxes: Map<NodeId, NodeBox>): Bounds {
+/** Content bounds including labels and scene callouts, so nothing is clipped. */
+function fitBounds(
+  boxes: Map<NodeId, NodeBox>,
+  callouts: ReturnType<typeof sceneForStep>,
+): Bounds {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -125,6 +130,9 @@ function fitBounds(boxes: Map<NodeId, NodeBox>): Bounds {
     const l = labelAnchor(box);
     if (l.anchor === "start") grow(l.x, l.y - 12, l.x + textW, l.y + 16);
     else grow(l.x - textW / 2, l.y - 12, l.x + textW / 2, l.y + 16);
+  }
+  for (const b of calloutBounds(boxes, callouts)) {
+    grow(b.x0, b.y0, b.x1, b.y1);
   }
   if (!Number.isFinite(minX)) return { x: 0, y: 0, w: 100, h: 100 };
   return {
@@ -249,7 +257,8 @@ export function IsometricNetwork({
   const [dragging, setDragging] = useState(false);
 
   const boxes = useMemo(() => buildBoxes(nodes), [nodes]);
-  const frame = useMemo(() => fitBounds(boxes), [boxes]);
+  const callouts = useMemo(() => sceneForStep(step), [step]);
+  const frame = useMemo(() => fitBounds(boxes, callouts), [boxes, callouts]);
   const links = useMemo(() => buildLinks(nodes), [nodes]);
 
   const lanes = useMemo(
@@ -332,13 +341,25 @@ export function IsometricNetwork({
     const progress = flyingPacket.lost ? Math.min(packetT, 0.55) : packetT;
     const pos = pointAlong(routePoints, progress);
     if (!pos) return null;
-    const label = flyingPacket.lost ? `${flyingPacket.protocol} perdu` : flyingPacket.protocol;
+    const info = flyingPacket.info;
+    const title = flyingPacket.lost
+      ? `${flyingPacket.protocol} perdu`
+      : flyingPacket.protocol;
+    const detail =
+      info && info !== title
+        ? info.length > 34
+          ? `${info.slice(0, 33)}…`
+          : info
+        : null;
+    const width = Math.max(title.length, detail?.length ?? 0) * 6.2 + 20;
     return {
       x: pos[0],
       y: pos[1],
       color: KIND_COLOR[flyingPacket.kind],
-      label,
-      width: label.length * 6.4 + 18,
+      title,
+      detail,
+      width,
+      height: detail ? 30 : 19,
       faded: Boolean(flyingPacket.lost && packetT > 0.45),
     };
   }, [flyingPacket, routePoints, packetT]);
@@ -475,6 +496,8 @@ export function IsometricNetwork({
             );
           })}
 
+          <SceneCallouts boxes={boxes} callouts={callouts} />
+
           {packet && (
             <g
               transform={`translate(${packet.x} ${packet.y})`}
@@ -483,17 +506,32 @@ export function IsometricNetwork({
             >
               <circle className="iso-packet-halo" r={9} fill={packet.color} />
               <circle className="iso-packet-dot" r={4.5} fill={packet.color} />
-              <g transform={`translate(${-packet.width / 2} -30)`}>
+              <g transform={`translate(${-packet.width / 2} ${-(packet.height + 12)})`}>
                 <rect
                   className="iso-packet-pill"
                   width={packet.width}
-                  height={19}
+                  height={packet.height}
                   rx={9.5}
                   fill={packet.color}
                 />
-                <text className="iso-packet-text" x={packet.width / 2} y={13} textAnchor="middle">
-                  {packet.label}
+                <text
+                  className="iso-packet-text"
+                  x={packet.width / 2}
+                  y={packet.detail ? 12 : 13}
+                  textAnchor="middle"
+                >
+                  {packet.title}
                 </text>
+                {packet.detail && (
+                  <text
+                    className="iso-packet-detail"
+                    x={packet.width / 2}
+                    y={24}
+                    textAnchor="middle"
+                  >
+                    {packet.detail}
+                  </text>
+                )}
               </g>
               {flyingPacket?.lost && packet.faded && (
                 <g stroke="#ef4444" strokeWidth={2} strokeLinecap="round">

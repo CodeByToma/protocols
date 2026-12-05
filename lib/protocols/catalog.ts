@@ -43,6 +43,18 @@ const WEB_TOPOLOGY: NetworkNode[] = [
   },
 ];
 
+/** Same layout as WEB, but the authoritative answer comes from a DNS NS, not a web box. */
+const DNS_TOPOLOGY: NetworkNode[] = WEB_TOPOLOGY.map((node) =>
+  node.id === "server"
+    ? {
+        ...node,
+        label: "DNS autoritaire",
+        subtitle: "ns.example.com",
+        kind: "dns" as const,
+      }
+    : node,
+);
+
 const TCP_TOPOLOGY: NetworkNode[] = [
   {
     id: "client",
@@ -89,7 +101,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
     meta: {
       layer: "Application (couche 7)",
       osi: 7,
-      port: "80 (HTTPS : 443)",
+      port: "80",
       transport: "TCP",
       format: "Texte (en-têtes + corps optionnel)",
       methods: "GET, POST, PUT, DELETE, HEAD",
@@ -354,7 +366,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         title: "HANDSHAKE TLS",
         subtitle: "Clés, certificat, confiance",
         narrative:
-          "ClientHello → ServerHello + certificat → Finished. Les deux côtés dérivent des clés de session. Le cadenas peut s’allumer.",
+          "ClientHello → ServerHello → certificats (EncryptedExtensions, Certificate, CertificateVerify) → Finished. Les clés de session sont dérivées ; le cadenas peut s’allumer.",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -378,7 +390,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "server",
             to: "client",
             protocol: "TLS",
-            info: "Server Hello, Certificate, Finished",
+            info: "ServerHello + Cert + CertVerify + Finished",
             size: "3.2 KB",
             kind: "tls",
           },
@@ -456,7 +468,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
       format: "Messages binaires (questions / réponses)",
       rfc: "RFC 1034, RFC 1035",
     },
-    nodes: WEB_TOPOLOGY,
+    nodes: DNS_TOPOLOGY,
     steps: [
       {
         id: "dns-1",
@@ -498,8 +510,18 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "dns",
             to: "internet",
             protocol: "DNS",
-            info: "Query to root → NS for .com",
+            info: "Query to root: A www.example.com",
             size: "68 B",
+            kind: "dns",
+          },
+          {
+            id: "d2b",
+            time: 0.012,
+            from: "internet",
+            to: "dns",
+            protocol: "DNS",
+            info: "Referral: NS for .com",
+            size: "220 B",
             kind: "dns",
           },
         ],
@@ -519,8 +541,18 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "dns",
             to: "internet",
             protocol: "DNS",
-            info: "Query to .com → NS example.com",
+            info: "Query to .com TLD",
             size: "72 B",
+            kind: "dns",
+          },
+          {
+            id: "d3b",
+            time: 0.02,
+            from: "internet",
+            to: "dns",
+            protocol: "DNS",
+            info: "Referral: NS example.com",
+            size: "240 B",
             kind: "dns",
           },
         ],
@@ -688,7 +720,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         title: "PERTE DÉTECTÉE",
         subtitle: "Un segment manque",
         narrative:
-          "Un segment se perd. Le récepteur envoie des ACK dupliqués (SACK). L’émetteur comprend qu’il y a un trou.",
+          "Le segment Seq=1461 se perd, mais les suivants arrivent. Le serveur ACK encore 1461 (dupliqués + SACK) : un trou est signalé.",
         highlight: ["client", "server", "internet"],
         activeLinks: [
           ["client", "router"],
@@ -708,12 +740,52 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             lost: true,
           },
           {
+            id: "t6b",
+            time: 0.075,
+            from: "client",
+            to: "server",
+            protocol: "TCP",
+            info: "Seq=2921 Len=1460 [PSH, ACK]",
+            size: "1514 B",
+            kind: "data",
+          },
+          {
+            id: "t6c",
+            time: 0.08,
+            from: "client",
+            to: "server",
+            protocol: "TCP",
+            info: "Seq=4381 Len=1460 [PSH, ACK]",
+            size: "1514 B",
+            kind: "data",
+          },
+          {
             id: "t7",
+            time: 0.085,
+            from: "server",
+            to: "client",
+            protocol: "TCP",
+            info: "Dup ACK#1 Ack=1461 SACK=2921-4381",
+            size: "72 B",
+            kind: "ack",
+          },
+          {
+            id: "t7b",
             time: 0.09,
             from: "server",
             to: "client",
             protocol: "TCP",
-            info: "Dup ACK + SACK",
+            info: "Dup ACK#2 Ack=1461 SACK=2921-5841",
+            size: "72 B",
+            kind: "ack",
+          },
+          {
+            id: "t7c",
+            time: 0.095,
+            from: "server",
+            to: "client",
+            protocol: "TCP",
+            info: "Dup ACK#3 Ack=1461 SACK=2921-5841",
             size: "72 B",
             kind: "ack",
           },
@@ -724,7 +796,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         title: "RETRANSMISSION",
         subtitle: "Seuls les octets manquants",
         narrative:
-          "Fast retransmit : seul le segment manquant est renvoyé. Pas besoin de tout recommencer.",
+          "Au 3ᵉ ACK dupliqué : fast retransmit. Seul Seq=1461 est renvoyé. L’ACK cumulatif saute ensuite jusqu’à 5841.",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -748,7 +820,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "server",
             to: "client",
             protocol: "TCP",
-            info: "[ACK] Ack=2921",
+            info: "[ACK] Ack=5841",
             size: "60 B",
             kind: "ack",
           },
@@ -759,7 +831,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         title: "FERMETURE",
         subtitle: "Chaque côté dit au revoir",
         narrative:
-          "FIN / ACK de chaque côté. La connexion se termine proprement (ou via RST en cas d’abort).",
+          "FIN du client, FIN du serveur, puis ACK final. La connexion se termine proprement (ou via RST en cas d’abort).",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -787,6 +859,16 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             size: "60 B",
             kind: "tcp",
           },
+          {
+            id: "t12",
+            time: 0.155,
+            from: "client",
+            to: "server",
+            protocol: "TCP",
+            info: "[ACK]",
+            size: "60 B",
+            kind: "ack",
+          },
         ],
       },
     ],
@@ -811,9 +893,9 @@ export const PROTOCOLS: ProtocolDefinition[] = [
       {
         id: "ws-1",
         title: "CONNEXION TCP",
-        subtitle: "Comme pour HTTP",
+        subtitle: "ws:// sur le port 80",
         narrative:
-          "D’abord un TCP classique vers le serveur. WebSocket s’appuie dessus.",
+          "Exemple en clair (ws://) : d’abord un TCP classique vers le port 80. Pour wss:// ce serait 443 + TLS avant l’Upgrade.",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -827,7 +909,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "client",
             to: "server",
             protocol: "TCP",
-            info: "[SYN] → 443",
+            info: "[SYN] → 80",
             size: "66 B",
             kind: "tcp",
           },
@@ -840,6 +922,16 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             info: "[SYN, ACK]",
             size: "66 B",
             kind: "tcp",
+          },
+          {
+            id: "w2b",
+            time: 0.022,
+            from: "client",
+            to: "server",
+            protocol: "TCP",
+            info: "[ACK]",
+            size: "60 B",
+            kind: "ack",
           },
         ],
       },
@@ -1003,7 +1095,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
   {
     id: "quic",
     name: "QUIC",
-    fullName: "HTTP/3 sur UDP",
+    fullName: "Transport sécurisé sur UDP",
     summary:
       "Transport moderne : chiffrement intégré, multiplexage sans head-of-line blocking TCP, connexion migrable. Base d’HTTP/3.",
     category: "transport",
@@ -1013,7 +1105,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
       port: "443/UDP",
       transport: "UDP",
       format: "Packets / frames QUIC",
-      rfc: "RFC 9000, RFC 9114",
+      rfc: "RFC 9000, RFC 9001, RFC 9114",
     },
     nodes: WEB_TOPOLOGY,
     steps: [
@@ -1079,10 +1171,10 @@ export const PROTOCOLS: ProtocolDefinition[] = [
       },
       {
         id: "q-4",
-        title: "FINISHED + GET",
-        subtitle: "Requête en un round-trip",
+        title: "FINISHED PUIS GET",
+        subtitle: "Handshake clos, puis HTTP/3",
         narrative:
-          "Le client finalise le handshake et peut coller le GET HTTP/3 dans le même aller. 0/1-RTT selon le cas.",
+          "Le client envoie son Finished (CRYPTO), puis la requête HTTP/3 sur un stream. Ici on illustre un premier contact en 1-RTT (pas de 0-RTT de reprise).",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -1095,9 +1187,19 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             time: 0.035,
             from: "client",
             to: "server",
+            protocol: "QUIC",
+            info: "Handshake: Finished",
+            size: "120 B",
+            kind: "quic",
+          },
+          {
+            id: "q3b",
+            time: 0.038,
+            from: "client",
+            to: "server",
             protocol: "HTTP/3",
-            info: "Finished + GET /",
-            size: "380 B",
+            info: "HEADERS :method=GET :path=/",
+            size: "260 B",
             kind: "http",
           },
         ],
@@ -1121,7 +1223,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "server",
             to: "client",
             protocol: "HTTP/3",
-            info: "200 OK stream #0",
+            info: "HEADERS :status=200 + DATA",
             size: "9.4 KB",
             kind: "http",
           },
@@ -1262,8 +1364,8 @@ export const PROTOCOLS: ProtocolDefinition[] = [
           {
             id: "tl4",
             time: 0.042,
-            from: "client",
-            to: "server",
+            from: "server",
+            to: "client",
             protocol: "TLS",
             info: "Finished",
             size: "64 B",
@@ -1272,8 +1374,8 @@ export const PROTOCOLS: ProtocolDefinition[] = [
           {
             id: "tl5",
             time: 0.05,
-            from: "server",
-            to: "client",
+            from: "client",
+            to: "server",
             protocol: "TLS",
             info: "Finished",
             size: "64 B",
@@ -1311,7 +1413,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         title: "CLOSING",
         subtitle: "close_notify, puis TCP",
         narrative:
-          "close_notify signale la fin propre de TLS. TCP peut ensuite se fermer.",
+          "Chaque côté envoie close_notify pour une fin TLS propre. TCP peut ensuite se fermer.",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -1324,6 +1426,16 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             time: 0.08,
             from: "client",
             to: "server",
+            protocol: "TLS",
+            info: "close_notify",
+            size: "40 B",
+            kind: "tls",
+          },
+          {
+            id: "tl8",
+            time: 0.09,
+            from: "server",
+            to: "client",
             protocol: "TLS",
             info: "close_notify",
             size: "40 B",
@@ -1476,7 +1588,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
     name: "HTTP/2",
     fullName: "Multiplexage binaire",
     summary:
-      "Une seule connexion TCP, plusieurs streams en parallèle. Frames binaires (HEADERS, DATA, SETTINGS), compression HPACK — fini le head-of-line HTTP/1.1.",
+      "Une seule connexion TCP, plusieurs streams en parallèle. Frames binaires (HEADERS, DATA, SETTINGS), compression HPACK — plus de blocage entre réponses HTTP/1.1, mais le head-of-line TCP reste.",
     category: "application",
     meta: {
       layer: "Application (couche 7)",
@@ -1553,6 +1665,16 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             kind: "http",
           },
           {
+            id: "h2d0",
+            time: 0.035,
+            from: "server",
+            to: "client",
+            protocol: "H2",
+            info: "HEADERS stream=1 :status=200",
+            size: "64 B",
+            kind: "http",
+          },
+          {
             id: "h2d",
             time: 0.04,
             from: "server",
@@ -1561,6 +1683,16 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             info: "DATA stream=1 (HTML)",
             size: "4.2 KB",
             kind: "data",
+          },
+          {
+            id: "h2e0",
+            time: 0.042,
+            from: "server",
+            to: "client",
+            protocol: "H2",
+            info: "HEADERS stream=3 :status=200",
+            size: "62 B",
+            kind: "http",
           },
           {
             id: "h2e",
@@ -1720,7 +1852,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         title: "PUBLISH QoS 1",
         subtitle: "Avec PUBACK",
         narrative:
-          "Pour une alarme, QoS 1 : le broker renvoie PUBACK. Au moins une livraison garantie.",
+          "Pour une alarme, QoS 1 : le broker renvoie PUBACK. Livraison au broker au moins une fois dans cette session — des doublons restent possibles.",
         highlight: ["client", "broker"],
         activeLinks: [
           ["client", "router"],
@@ -1827,8 +1959,8 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "server",
             to: "client",
             protocol: "SSE",
-            info: 'data: {"tick":1}',
-            size: "28 B",
+            info: 'id: 1\\ndata: {"tick":1}',
+            size: "36 B",
             kind: "sse",
           },
           {
@@ -1837,8 +1969,8 @@ export const PROTOCOLS: ProtocolDefinition[] = [
             from: "server",
             to: "client",
             protocol: "SSE",
-            info: 'data: {"tick":2}',
-            size: "28 B",
+            info: 'id: 2\\ndata: {"tick":2}',
+            size: "36 B",
             kind: "sse",
           },
         ],
@@ -1848,7 +1980,7 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         title: "RECONNECT",
         subtitle: "Le fil coupe, le client revient",
         narrative:
-          "Si le réseau lâche, le navigateur se reconnecte avec Last-Event-ID. Le serveur reprend où il faut.",
+          "Si le réseau lâche, le navigateur se reconnecte avec Last-Event-ID (basé sur les `id:` reçus). La reprise dépend ensuite de la logique du serveur.",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -1940,6 +2072,16 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         ],
         packets: [
           {
+            id: "g3a",
+            time: 0.025,
+            from: "server",
+            to: "client",
+            protocol: "gRPC",
+            info: "HEADERS :status=200 content-type=application/grpc",
+            size: "80 B",
+            kind: "grpc",
+          },
+          {
             id: "g3",
             time: 0.03,
             from: "server",
@@ -1963,10 +2105,10 @@ export const PROTOCOLS: ProtocolDefinition[] = [
       },
       {
         id: "g-3",
-        title: "ERREUR",
+        title: "AUTRE APPEL — ERREUR",
         subtitle: "NOT_FOUND",
         narrative:
-          "Si l’utilisateur n’existe pas : trailers grpc-status=5 (NOT_FOUND). Pas de body utile — le statut est dans les trailers.",
+          "Nouvel appel GetUser(id=999). Le serveur répond sans message utile : trailers grpc-status=5 (NOT_FOUND).",
         highlight: ["client", "server"],
         activeLinks: [
           ["client", "router"],
@@ -1975,8 +2117,28 @@ export const PROTOCOLS: ProtocolDefinition[] = [
         ],
         packets: [
           {
-            id: "g5",
+            id: "g5a",
             time: 0.05,
+            from: "client",
+            to: "server",
+            protocol: "gRPC",
+            info: "HEADERS :path=/user.User/GetUser",
+            size: "110 B",
+            kind: "grpc",
+          },
+          {
+            id: "g5b",
+            time: 0.055,
+            from: "client",
+            to: "server",
+            protocol: "gRPC",
+            info: "DATA protobuf (id=999)",
+            size: "24 B",
+            kind: "data",
+          },
+          {
+            id: "g5",
+            time: 0.07,
             from: "server",
             to: "client",
             protocol: "gRPC",

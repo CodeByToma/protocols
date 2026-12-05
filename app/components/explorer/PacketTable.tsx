@@ -1,6 +1,7 @@
 "use client";
 
 import { KIND_COLOR } from "@/lib/protocols/colors";
+import { formatPacketTime } from "@/lib/protocols/format";
 import type { NetworkNode, PacketEvent } from "@/lib/protocols/types";
 
 interface PacketTableProps {
@@ -14,25 +15,18 @@ function resolveAddr(nodes: NetworkNode[], id: string) {
   return n?.subtitle ?? id;
 }
 
-export function PacketTable({
-  packets,
-  flyingId,
-  nodes,
-}: PacketTableProps) {
+export function PacketTable({ packets, flyingId, nodes }: PacketTableProps) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-auto">
         {packets.length === 0 ? (
           <div className="grid h-full min-h-[6rem] place-items-center px-6 text-center">
             <div>
-              <p className="text-sm font-medium text-[var(--ink-soft)]">
-                Aucun paquet pour l’instant
-              </p>
+              <p className="text-sm font-medium text-[var(--ink-soft)]">Aucun paquet pour l’instant</p>
               <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--ink-muted)]">
-                Appuie sur{" "}
-                <span className="font-semibold text-[var(--accent)]">Lancer</span> ou{" "}
-                <span className="font-semibold text-[var(--accent)]">Pas à pas</span>{" "}
-                pour voir les échanges apparaître ici.
+                Appuie sur <span className="font-semibold text-[var(--accent)]">Lancer</span> ou{" "}
+                <span className="font-semibold text-[var(--accent)]">Pas à pas</span> pour voir les
+                échanges apparaître ici.
               </p>
             </div>
           </div>
@@ -75,7 +69,9 @@ export function PacketTable({
                         {i + 1}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-2 py-1.5 font-mono text-xs">{p.time} ms</td>
+                    <td className="whitespace-nowrap px-2 py-1.5 font-mono text-xs">
+                      {formatPacketTime(p.time)}
+                    </td>
                     <td className="whitespace-nowrap px-2 py-1.5 font-mono text-xs">
                       {resolveAddr(nodes, p.from)}
                     </td>

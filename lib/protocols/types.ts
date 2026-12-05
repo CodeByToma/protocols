@@ -48,6 +48,18 @@ export interface PacketEvent {
   lost?: boolean;
 }
 
+/** Visual annotation drawn on the network schema (not the bottom panel). */
+export interface SceneCallout {
+  at: NodeId;
+  /** Short human action / observation. */
+  text: string;
+  /** Optional second line (URL, packet snippet…). */
+  detail?: string;
+  /** `browser` draws a mini address bar; `bubble` is a speech card. */
+  variant?: "bubble" | "browser";
+  side?: "above" | "below" | "left" | "right";
+}
+
 export interface ProtocolStep {
   id: string;
   title: string;
@@ -57,6 +69,8 @@ export interface ProtocolStep {
   activeLinks: Array<[NodeId, NodeId]>;
   packets: PacketEvent[];
   nextHop?: string;
+  /** Story told directly on the diagram for this step. */
+  scene?: SceneCallout[];
 }
 
 export interface ProtocolMeta {
