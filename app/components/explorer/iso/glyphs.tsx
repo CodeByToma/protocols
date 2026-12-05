@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Solid isometric devices — chunky finished silhouettes with explicit cable ports.
+ * Solid isometric devices — chunky finished silhouettes with edge ports.
  */
 
 type Pt = [number, number];
@@ -53,20 +53,6 @@ function Box({
   );
 }
 
-function Floor({ x, y, w, d }: { x: number; y: number; w: number; d: number }) {
-  return (
-    <Poly
-      className="glyph-floor"
-      pts={[
-        iso(x - 0.06, y - 0.06, 0),
-        iso(x + w + 0.1, y - 0.04, 0),
-        iso(x + w + 0.12, y + d + 0.1, 0),
-        iso(x - 0.05, y + d + 0.08, 0),
-      ]}
-    />
-  );
-}
-
 function Shadow({ x, y, w, d }: { x: number; y: number; w: number; d: number }) {
   return (
     <Poly
@@ -74,73 +60,53 @@ function Shadow({ x, y, w, d }: { x: number; y: number; w: number; d: number }) 
       pts={[
         iso(x, y, 0),
         iso(x + w, y, 0),
-        iso(x + w + 0.28, y + d + 0.18, 0),
-        iso(x - 0.12, y + d + 0.16, 0),
+        iso(x + w + 0.22, y + d + 0.14, 0),
+        iso(x - 0.1, y + d + 0.12, 0),
       ]}
     />
   );
 }
 
-/** Visual plug nubs painted on the body — also used as cable endpoints. */
-function PortNub({ x, y, z }: { x: number; y: number; z: number }) {
-  const c = iso(x, y, z);
-  return <circle className="glyph-nub" cx={c[0]} cy={c[1]} r={0.11} />;
+export type GlyphKind = "laptop" | "router" | "cloud" | "dns" | "server";
+
+export interface GlyphBounds {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
 }
 
-/**
- * Local iso ports on each silhouette edge (z ≈ mid body).
- * Order: front (south), right (east), back (north), left (west).
- */
-export const GLYPH_PORTS: Record<string, Pt[]> = {
-  laptop: [
-    iso(1.2, 1.62, 0.12),
-    iso(2.42, 0.8, 0.12),
-    iso(1.2, -0.02, 0.12),
-    iso(-0.02, 0.8, 0.12),
-  ],
-  router: [
-    iso(1.25, 1.52, 0.35),
-    iso(2.52, 0.75, 0.35),
-    iso(1.25, -0.02, 0.35),
-    iso(-0.02, 0.75, 0.35),
-  ],
-  cloud: [
-    iso(1.15, 1.85, 1.05),
-    iso(2.15, 1.05, 1.05),
-    iso(1.15, 0.25, 1.05),
-    iso(0.15, 1.05, 1.05),
-  ],
-  dns: [
-    iso(0.85, 1.48, 0.75),
-    iso(1.72, 0.72, 0.75),
-    iso(0.85, -0.02, 0.75),
-    iso(-0.02, 0.72, 0.75),
-  ],
-  server: [
-    iso(0.92, 1.62, 1.1),
-    iso(1.88, 0.8, 1.1),
-    iso(0.92, -0.02, 1.1),
-    iso(-0.02, 0.8, 1.1),
-  ],
+/** Visible silhouette of each glyph in local units (shadow excluded). */
+export const GLYPH_BOUNDS: Record<GlyphKind, GlyphBounds> = {
+  laptop: { minX: -1.39, maxX: 2.08, minY: -1.71, maxY: 2.0 },
+  router: { minX: -1.3, maxX: 2.17, minY: -1.72, maxY: 2.0 },
+  cloud: { minX: -0.91, maxX: 1.08, minY: -0.93, maxY: 1.68 },
+  dns: { minX: -1.26, maxX: 1.47, minY: -1.5, maxY: 1.58 },
+  server: { minX: -1.39, maxX: 1.6, minY: -2.55, maxY: 1.73 },
 };
 
-/** Base-center fallback (local iso). */
-export const GLYPH_ANCHOR: Record<string, Pt> = {
-  laptop: [1.2, 0.8],
-  router: [1.25, 0.75],
-  cloud: [1.15, 1.05],
-  dns: [0.85, 0.72],
-  server: [0.92, 0.8],
-};
+export function glyphKind(kind: string): GlyphKind {
+  switch (kind) {
+    case "router":
+      return "router";
+    case "cloud":
+      return "cloud";
+    case "dns":
+    case "broker":
+      return "dns";
+    case "server":
+      return "server";
+    default:
+      return "laptop";
+  }
+}
 
 export function GlyphLaptop({ active }: { active?: boolean }) {
   return (
     <g className={`glyph${active ? " is-active" : ""}`}>
-      <Floor x={-0.05} y={-0.05} w={2.5} d={1.7} />
       <Shadow x={0} y={0} w={2.4} d={1.6} />
       <Box x={0} y={0} z={0} w={2.4} d={1.6} h={0.22} top="glyph-top" left="glyph-left" right="glyph-right" />
       <Box x={0.12} y={0.12} z={0.22} w={2.16} d={1.36} h={0.08} top="glyph-deck" left="glyph-left" right="glyph-right" />
-      {/* hinge bar */}
       <Box x={0.08} y={0.02} z={0.3} w={2.24} d={0.1} h={0.1} top="glyph-top" left="glyph-left" right="glyph-right" />
       <Poly
         className="glyph-screen-back"
@@ -155,9 +121,6 @@ export function GlyphLaptop({ active }: { active?: boolean }) {
         const b = iso(1.95, 0.07, z);
         return <line key={z} className="glyph-line" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />;
       })}
-      <PortNub x={1.2} y={1.62} z={0.12} />
-      <PortNub x={2.42} y={0.8} z={0.12} />
-      <PortNub x={-0.02} y={0.8} z={0.12} />
     </g>
   );
 }
@@ -165,10 +128,8 @@ export function GlyphLaptop({ active }: { active?: boolean }) {
 export function GlyphRouter({ active }: { active?: boolean }) {
   return (
     <g className={`glyph${active ? " is-active" : ""}`}>
-      <Floor x={-0.05} y={-0.05} w={2.6} d={1.6} />
       <Shadow x={0} y={0} w={2.5} d={1.5} />
       <Box x={0} y={0} z={0} w={2.5} d={1.5} h={0.78} top="glyph-top" left="glyph-left" right="glyph-right" />
-      {/* face plate */}
       <Box x={0.12} y={1.32} z={0.12} w={2.26} d={0.14} h={0.52} top="glyph-deck" left="glyph-left" right="glyph-right" />
       {[0.35, 0.75, 1.15, 1.55, 1.95].map((x) => (
         <Box
@@ -198,9 +159,6 @@ export function GlyphRouter({ active }: { active?: boolean }) {
           </g>
         );
       })}
-      <PortNub x={1.25} y={1.52} z={0.35} />
-      <PortNub x={2.52} y={0.75} z={0.35} />
-      <PortNub x={-0.02} y={0.75} z={0.35} />
     </g>
   );
 }
@@ -211,7 +169,6 @@ export function GlyphCloud({ active }: { active?: boolean }) {
   const r = 0.98;
   return (
     <g className={`glyph glyph-globe-mark${active ? " is-active" : ""}`}>
-      <Floor x={0.15} y={0.35} w={2.0} d={1.4} />
       <Shadow x={0.2} y={0.4} w={1.9} d={1.3} />
       <Box x={0.45} y={0.6} z={0} w={1.4} d={0.9} h={0.22} top="glyph-deck" left="glyph-left" right="glyph-right" />
       <Box x={0.8} y={0.8} z={0.22} w={0.7} d={0.5} h={0.28} top="glyph-top" left="glyph-left" right="glyph-right" />
@@ -237,9 +194,6 @@ export function GlyphCloud({ active }: { active?: boolean }) {
         rx={r * 0.22}
         ry={r * 0.13}
       />
-      <PortNub x={1.15} y={1.85} z={1.05} />
-      <PortNub x={2.15} y={1.05} z={1.05} />
-      <PortNub x={0.15} y={1.05} z={1.05} />
     </g>
   );
 }
@@ -247,9 +201,9 @@ export function GlyphCloud({ active }: { active?: boolean }) {
 export function GlyphDns({ active }: { active?: boolean }) {
   return (
     <g className={`glyph${active ? " is-active" : ""}`}>
-      <Floor x={-0.05} y={-0.05} w={1.8} d={1.55} />
       <Shadow x={0} y={0} w={1.7} d={1.45} />
-      {[0, 0.55, 1.1].map((z, i) => (
+      {/* Flush stacked trays — no air gap between shelves */}
+      {[0, 0.5, 1.0].map((z, i) => (
         <g key={z}>
           <Box
             x={0}
@@ -281,12 +235,9 @@ export function GlyphDns({ active }: { active?: boolean }) {
         </g>
       ))}
       {(() => {
-        const p = iso(1.4, 0.22, 1.4);
+        const p = iso(1.4, 0.22, 1.35);
         return <circle className="glyph-led" cx={p[0]} cy={p[1]} r={0.09} />;
       })()}
-      <PortNub x={0.85} y={1.48} z={0.75} />
-      <PortNub x={1.72} y={0.72} z={0.75} />
-      <PortNub x={-0.02} y={0.72} z={0.75} />
     </g>
   );
 }
@@ -294,7 +245,6 @@ export function GlyphDns({ active }: { active?: boolean }) {
 export function GlyphServer({ active }: { active?: boolean }) {
   return (
     <g className={`glyph${active ? " is-active" : ""}`}>
-      <Floor x={-0.05} y={-0.05} w={1.95} d={1.7} />
       <Shadow x={0} y={0} w={1.85} d={1.6} />
       <Box x={0} y={0} z={0} w={1.85} d={1.6} h={2.55} top="glyph-top" left="glyph-left" right="glyph-right" />
       {[0.28, 0.82, 1.36, 1.9].map((z) => (
@@ -323,24 +273,17 @@ export function GlyphServer({ active }: { active?: boolean }) {
         const p = iso(1.52, 0.22, 2.25);
         return <circle className="glyph-led" cx={p[0]} cy={p[1]} r={0.09} />;
       })()}
-      <PortNub x={0.92} y={1.62} z={1.1} />
-      <PortNub x={1.88} y={0.8} z={1.1} />
-      <PortNub x={-0.02} y={0.8} z={1.1} />
     </g>
   );
 }
 
 export function GlyphDevice({ kind, active }: { kind: string; active?: boolean }) {
-  switch (kind) {
-    case "laptop":
-    case "phone":
-      return <GlyphLaptop active={active} />;
+  switch (glyphKind(kind)) {
     case "router":
       return <GlyphRouter active={active} />;
     case "cloud":
       return <GlyphCloud active={active} />;
     case "dns":
-    case "broker":
       return <GlyphDns active={active} />;
     case "server":
       return <GlyphServer active={active} />;

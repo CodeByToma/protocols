@@ -3,47 +3,42 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f0eee9;
-  --bg-deep: #e4e1da;
-  --panel: #fffcf7;
-  --ink: #1c2430;
-  --ink-strong: #121820;
-  --ink-soft: #4a5563;
-  --ink-muted: #7a8494;
-  --line: #d5d0c6;
-  --line-soft: #ebe7df;
+  --bg: #e8eef2;
+  --bg-deep: #d7e0e8;
+  --panel: #fbfcfd;
+  --ink: #1a2330;
+  --ink-strong: #0f1724;
+  --ink-soft: #455264;
+  --ink-muted: #748294;
+  --line: #c9d3dd;
+  --line-soft: #e4ebf1;
   --accent: #0f766e;
-  --accent-soft: #e6f5f3;
+  --accent-soft: #e4f5f2;
   --good: #15803d;
   --amber: #c2410c;
   --danger: #dc2626;
-  --shadow: 0 8px 24px rgba(28, 36, 48, 0.08);
-  --shadow-soft: 0 2px 10px rgba(28, 36, 48, 0.06);
-  --stage: #ebe8e1;
-  --stage-hi: #f5f2ec;
-  --stage-lo: #ddd8cf;
-  --iso-stroke: #0f172a;
+  --shadow: 0 10px 28px rgba(15, 23, 36, 0.08);
+  --shadow-soft: 0 2px 12px rgba(15, 23, 36, 0.06);
+  --iso-stroke: #3b5670;
   --iso-top: #ffffff;
-  --iso-left: #cbd5e1;
-  --iso-right: #94a3b8;
-  --iso-deck: #e2e8f0;
-  --iso-screen: #0f766e;
-  --iso-screen-back: #115e59;
-  --iso-port: #14b8a6;
-  --iso-port-deep: #0f766e;
-  --iso-bay: #5eead4;
-  --iso-bay-deep: #0d9488;
-  --iso-top-accent: #0f766e;
-  --iso-shadow: rgba(15, 23, 42, 0.18);
-  --iso-dot: rgba(28, 36, 48, 0.12);
-  --iso-lane: #b7b1a6;
+  --iso-left: #e8eff4;
+  --iso-right: #d3dfe8;
+  --iso-deck: #f3f7fa;
+  --iso-screen: #c8ece5;
+  --iso-screen-back: #e3edf2;
+  --iso-port: #5eead4;
+  --iso-port-deep: #0d9488;
+  --iso-bay: #dbe8ee;
+  --iso-bay-deep: #9db5c3;
+  --iso-top-accent: #c6eee6;
+  --iso-shadow: rgba(15, 23, 42, 0.07);
+  --iso-lane: #bcc7d1;
   --iso-lane-active: #0d9488;
-  --iso-label: #1c2430;
-  --iso-label-ip: #5b6573;
-  --iso-label-chip: rgba(255, 255, 255, 0.88);
-  --iso-led: #16a34a;
-  --iso-globe: #0e7490;
-  --iso-globe-grid: rgba(236, 254, 255, 0.55);
+  --iso-label: #1a2330;
+  --iso-label-ip: #748294;
+  --iso-led: #10b981;
+  --iso-globe: #e0f1f6;
+  --iso-globe-grid: #6b98ad;
 
   /* blueprint palette */
   --k-accent-00a86b: #00a86b;
@@ -206,31 +201,26 @@
   --danger: #f87171;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.35);
-  --stage: #10161e;
-  --stage-hi: #182230;
-  --stage-lo: #0c1016;
-  --iso-stroke: #e8eef6;
-  --iso-top: #3a4d66;
-  --iso-left: #243447;
-  --iso-right: #4a607c;
-  --iso-deck: #33465c;
-  --iso-screen: #2dd4bf;
-  --iso-screen-back: #0f766e;
-  --iso-port: #5eead4;
-  --iso-port-deep: #14b8a6;
-  --iso-bay: #2dd4bf;
-  --iso-bay-deep: #0d9488;
-  --iso-top-accent: #14b8a6;
-  --iso-shadow: rgba(0, 0, 0, 0.4);
-  --iso-dot: rgba(215, 221, 230, 0.12);
-  --iso-lane: #3d4a5c;
+  --iso-stroke: #8fb4cc;
+  --iso-top: #1f2a37;
+  --iso-left: #18212c;
+  --iso-right: #131a23;
+  --iso-deck: #1b2531;
+  --iso-screen: rgba(45, 212, 191, 0.22);
+  --iso-screen-back: #152230;
+  --iso-port: #2dd4bf;
+  --iso-port-deep: #0f766e;
+  --iso-bay: #1e2c3a;
+  --iso-bay-deep: #0c131b;
+  --iso-top-accent: rgba(45, 212, 191, 0.28);
+  --iso-shadow: rgba(0, 0, 0, 0.28);
+  --iso-lane: #364354;
   --iso-lane-active: #2dd4bf;
-  --iso-label: #eef2f6;
-  --iso-label-ip: #9aa6b5;
-  --iso-label-chip: rgba(18, 24, 32, 0.82);
-  --iso-led: #4ade80;
-  --iso-globe: #0891b2;
-  --iso-globe-grid: rgba(224, 242, 254, 0.5);
+  --iso-label: #e2e8f0;
+  --iso-label-ip: #8796a8;
+  --iso-led: #2dd4bf;
+  --iso-globe: #13293a;
+  --iso-globe-grid: #6aaecb;
 
   /* blueprint palette (dark remaps) */
   --k-accent-00a86b: #00ef98;
@@ -407,17 +397,74 @@ body {
   color: var(--ink-strong);
 }
 
+.shell-glow {
+  background:
+    radial-gradient(ellipse 70% 80% at 20% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 50% 60% at 85% 0%, color-mix(in srgb, #0284c7 10%, transparent), transparent 55%);
+}
+
 .shell-card {
-  border-radius: 1rem;
+  border-radius: 1.15rem;
   background: var(--panel);
   box-shadow: var(--shadow-soft);
+  outline: 1px solid var(--line-soft);
   overflow: hidden;
+}
+
+.transport-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.transport-icon:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.transport-icon:disabled {
+  opacity: 0.3;
+}
+
+.transport-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--panel);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: filter 0.15s ease;
+}
+.transport-play:hover {
+  filter: brightness(1.08);
+}
+
+.transport-chip {
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line-soft);
+  transition: color 0.15s ease, box-shadow 0.15s ease;
+}
+.transport-chip:hover:not(:disabled) {
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.transport-chip:disabled {
+  opacity: 0.3;
 }
 
 /* —— network stage —— */
 .iso-stage {
   position: relative;
-  background: var(--stage);
   overflow: hidden;
 }
 
@@ -429,44 +476,82 @@ body {
   height: 100%;
 }
 
-.iso-dot {
-  fill: var(--iso-dot);
-}
-
 .iso-lane {
   stroke: var(--iso-lane);
-  stroke-width: 2.6;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: none;
-  opacity: 0.55;
+  stroke-dasharray: 4 5;
 }
 
 .iso-lane.is-active {
   stroke: var(--iso-lane-active);
-  stroke-width: 3.4;
-  stroke-dasharray: 9 7;
-  opacity: 1;
-  animation: iso-lane-flow 0.7s linear infinite;
+  stroke-width: 2.2;
+  stroke-dasharray: 8 6;
+  animation: iso-lane-flow 0.8s linear infinite;
 }
 
 @keyframes iso-lane-flow {
   to {
-    stroke-dashoffset: -18;
+    stroke-dashoffset: -14;
   }
 }
 
-.iso-dock {
-  fill: var(--panel);
-  stroke: var(--iso-lane-active);
-  stroke-width: 1.6;
-  opacity: 0.85;
+.iso-arrow {
+  fill: var(--iso-lane-active);
 }
 
-.iso-dock.is-active {
-  fill: var(--iso-lane-active);
-  stroke: var(--iso-lane-active);
-  opacity: 1;
+.iso-zoom {
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: var(--shadow-soft);
+  outline: 1px solid var(--line-soft);
+  backdrop-filter: blur(8px);
+}
+
+.iso-zoom-btn {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.iso-zoom-btn:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.iso-zoom-btn:disabled {
+  opacity: 0.35;
+}
+.iso-zoom-fit {
+  padding: 0 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.iso-packet-halo {
+  opacity: 0.22;
+}
+.iso-packet-dot {
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+.iso-packet-pill {
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+.iso-packet-text {
+  fill: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-family: var(--font-plex), monospace;
 }
 
 .glyph polygon,
@@ -474,13 +559,8 @@ body {
 .glyph circle,
 .glyph line {
   stroke: var(--iso-stroke);
-  stroke-width: 0.075;
+  stroke-width: 0.06;
   stroke-linejoin: round;
-}
-
-.glyph .glyph-floor {
-  fill: color-mix(in srgb, var(--iso-shadow) 55%, var(--stage-lo));
-  stroke: none;
 }
 
 .glyph .glyph-top {
@@ -497,18 +577,15 @@ body {
 }
 .glyph .glyph-screen {
   fill: var(--iso-screen);
-  stroke: none;
 }
 .glyph .glyph-screen-back {
   fill: var(--iso-screen-back);
 }
 .glyph .glyph-port {
   fill: var(--iso-port);
-  stroke: none;
 }
 .glyph .glyph-port-deep {
   fill: var(--iso-port-deep);
-  stroke: none;
 }
 .glyph .glyph-bay {
   fill: var(--iso-bay);
@@ -530,12 +607,6 @@ body {
   fill: var(--iso-led);
   stroke: none;
 }
-.glyph .glyph-nub {
-  fill: var(--iso-lane-active);
-  stroke: var(--iso-stroke);
-  stroke-width: 0.04;
-  opacity: 0.95;
-}
 .glyph .glyph-line {
   stroke: color-mix(in srgb, var(--iso-stroke) 40%, transparent);
   stroke-width: 0.045;
@@ -555,7 +626,6 @@ body {
 }
 .glyph .glyph-globe-fill {
   fill: var(--iso-globe);
-  stroke: none;
 }
 .glyph .glyph-globe-rim {
   fill: none;
@@ -582,39 +652,54 @@ body {
   opacity: 0.35;
 }
 
-.iso-node.is-active .glyph {
-  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--iso-lane-active) 35%, transparent));
-}
-
-.iso-journey-caption {
-  fill: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-family: var(--font-outfit), sans-serif;
-}
-
-.iso-label-chip {
-  fill: var(--iso-label-chip);
-  stroke: var(--line);
-  stroke-width: 1;
-}
-
-.iso-label-accent {
-  fill: var(--accent);
-  stroke: none;
+.iso-node {
+  transition: opacity 0.25s ease;
 }
 
 .iso-label-name {
   fill: var(--iso-label);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   font-family: var(--font-outfit), sans-serif;
 }
 .iso-label-ip {
   fill: var(--iso-label-ip);
-  font-size: 9px;
-  font-weight: 400;
+  font-size: 9.5px;
   font-family: var(--font-plex), monospace;
+}
+.iso-node.is-active .iso-label-name {
+  fill: var(--accent);
+}
+
+.iso-node.is-active .glyph {
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--iso-lane-active) 30%, transparent));
+}
+
+/* —— tabs —— */
+.tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: color 0.15s ease;
+}
+.tab-btn:hover {
+  color: var(--ink);
+}
+.tab-btn[aria-selected="true"] {
+  color: var(--ink-strong);
+}
+.tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
 }

@@ -3,81 +3,81 @@
 import { formatStepTitle } from "@/lib/protocols/format";
 import type { ProtocolDefinition, ProtocolStep } from "@/lib/protocols/types";
 
-interface DetailPanelProps {
-  protocol: ProtocolDefinition;
+interface StepDetailsProps {
   step: ProtocolStep;
+  stepIndex: number;
+  stepCount: number;
 }
 
-export function DetailPanel({ protocol, step }: DetailPanelProps) {
+export function StepDetails({ step, stepIndex, stepCount }: StepDetailsProps) {
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto p-4">
-      <section>
-        <p className="text-xs text-[var(--ink-muted)]">Aperçu</p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <h2 className="font-display text-3xl font-semibold text-[var(--ink-strong)]">
-            {protocol.name}
-          </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-xs font-medium text-[var(--accent)]">
-            Actif
-          </span>
-        </div>
-        <p className="mt-1 text-sm text-[var(--ink-soft)]">{protocol.fullName}</p>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--ink-soft)]">
-          {protocol.summary}
+    <div className="grid gap-4 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] md:gap-6">
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium text-[var(--accent)]">
+          Étape {stepIndex + 1} sur {stepCount}
         </p>
-
-        <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[var(--line-soft)] pt-3 text-sm">
-          <div>
-            <dt className="text-xs text-[var(--ink-muted)]">Couche</dt>
-            <dd className="font-medium text-[var(--ink)]">{protocol.meta.layer}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[var(--ink-muted)]">Port</dt>
-            <dd className="font-medium text-[var(--ink)]">{protocol.meta.port}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[var(--ink-muted)]">Transport</dt>
-            <dd className="font-medium text-[var(--ink)]">
-              {protocol.meta.transport}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-[var(--ink-muted)]">Format</dt>
-            <dd className="font-medium text-[var(--ink)]">{protocol.meta.format}</dd>
-          </div>
-          {protocol.meta.methods && (
-            <div className="col-span-2">
-              <dt className="text-xs text-[var(--ink-muted)]">Méthodes</dt>
-              <dd className="font-medium text-[var(--ink)]">
-                {protocol.meta.methods}
-              </dd>
-            </div>
-          )}
-          <div className="col-span-2">
-            <dt className="text-xs text-[var(--ink-muted)]">Référence</dt>
-            <dd className="font-mono text-xs text-[var(--ink-soft)]">
-              {protocol.meta.rfc}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
-        <p className="text-xs text-[var(--accent)]">Étape en cours</p>
-        <h3 className="mt-1 font-display text-2xl font-semibold text-[var(--ink-strong)]">
+        <h2 className="mt-1 break-words font-display text-lg font-semibold leading-snug text-[var(--ink-strong)]">
           {formatStepTitle(step.title)}
-        </h3>
-        <p className="mt-0.5 text-sm text-[var(--ink-soft)]">{step.subtitle}</p>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--ink-soft)]">
+        </h2>
+        {step.subtitle && (
+          <p className="mt-0.5 break-words text-sm text-[var(--ink-muted)]">{step.subtitle}</p>
+        )}
+        <p className="mt-3 max-w-prose break-words text-sm leading-relaxed text-[var(--ink-soft)]">
           {step.narrative}
         </p>
-        {step.nextHop && (
-          <p className="mt-3 border-t border-[var(--line-soft)] pt-2 text-sm text-[var(--ink-muted)]">
-            Prochain hop ·{" "}
-            <span className="font-medium text-[var(--ink)]">{step.nextHop}</span>
+      </div>
+
+      {step.nextHop && (
+        <div className="min-w-0 self-start rounded-xl bg-[var(--bg)] px-4 py-3 ring-1 ring-[var(--line-soft)]">
+          <p className="text-[11px] text-[var(--ink-muted)]">Et ensuite ?</p>
+          <p className="mt-1 break-words text-sm font-medium leading-snug text-[var(--ink)]">
+            {step.nextHop}
           </p>
-        )}
-      </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ProtocolDetails({ protocol }: { protocol: ProtocolDefinition }) {
+  const { meta } = protocol;
+  return (
+    <div className="grid gap-5 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="min-w-0">
+        <h2 className="break-words font-display text-lg font-semibold text-[var(--ink-strong)]">
+          {protocol.name}
+          <span className="ml-2 font-sans text-sm font-normal text-[var(--ink-muted)]">
+            {protocol.fullName}
+          </span>
+        </h2>
+        <p className="mt-2 max-w-prose break-words text-sm leading-relaxed text-[var(--ink-soft)]">
+          {protocol.summary}
+        </p>
+      </div>
+
+      <dl className="grid min-w-0 grid-cols-2 content-start gap-2 sm:grid-cols-3">
+        <MetaChip label="Couche" value={meta.layer} />
+        <MetaChip label="Port" value={meta.port} />
+        <MetaChip label="Transport" value={meta.transport} />
+        <MetaChip label="Format" value={meta.format} />
+        {meta.methods && <MetaChip label="Méthodes" value={meta.methods} />}
+        <MetaChip label="Référence" value={meta.rfc} mono />
+      </dl>
+    </div>
+  );
+}
+
+function MetaChip({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+  return (
+    <div className="min-w-0 rounded-xl bg-[var(--bg)] px-3 py-2 ring-1 ring-[var(--line-soft)]">
+      <dt className="text-[10px] text-[var(--ink-muted)]">{label}</dt>
+      <dd
+        className={`mt-0.5 break-words text-[13px] font-medium leading-snug text-[var(--ink)] ${
+          mono ? "font-mono text-xs" : ""
+        }`}
+      >
+        {value}
+      </dd>
     </div>
   );
 }

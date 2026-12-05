@@ -3,9 +3,8 @@
 import { useEffect, useMemo } from "react";
 import { KIND_COLOR } from "@/lib/protocols/colors";
 import { formatStepTitle } from "@/lib/protocols/format";
-import { DetailPanel } from "./DetailPanel";
+import { InfoPanel } from "./InfoPanel";
 import { NetworkScene } from "./NetworkScene";
-import { PacketTable } from "./PacketTable";
 import { PlaybackBar } from "./PlaybackBar";
 import { ProtocolSidebar } from "./ProtocolSidebar";
 import { SequenceView } from "./SequenceView";
@@ -24,13 +23,24 @@ export function ExplorerShell() {
   const { theme, setTheme } = useTheme();
   const setSidebarOpen = ex.setSidebarOpen;
 
+  const togglePlay = ex.togglePlay;
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === "Escape") setSidebarOpen(false);
+      if (
+        e.code === "Space" &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !(e.target instanceof HTMLSelectElement)
+      ) {
+        e.preventDefault();
+        togglePlay();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [setSidebarOpen]);
+  }, [setSidebarOpen, togglePlay]);
 
   const legend = ex.protocol.legend ?? DEFAULT_LEGEND;
   const osi = ex.protocol.meta.osi;
@@ -45,12 +55,14 @@ export function ExplorerShell() {
   );
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
-      <header className="relative z-20 flex flex-wrap items-center gap-3 px-4 py-3.5 md:px-5">
+    <div className="shell relative flex h-dvh flex-col overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
+      <div className="shell-glow pointer-events-none absolute inset-x-0 top-0 h-56" aria-hidden />
+
+      <header className="relative z-20 flex shrink-0 items-center gap-3 px-4 py-3 md:px-5">
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--panel)] text-[var(--ink)] shadow-[var(--shadow-soft)] transition hover:text-[var(--accent)] lg:hidden"
+          className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--panel)] text-[var(--ink)] ring-1 ring-[var(--line-soft)] transition hover:text-[var(--accent)] lg:hidden"
           aria-label="Ouvrir les protocoles"
         >
           <span className="flex flex-col gap-1">
@@ -60,71 +72,49 @@ export function ExplorerShell() {
           </span>
         </button>
 
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--ink-strong)] text-[var(--panel)] shadow-[var(--shadow-soft)]">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--ink-strong)] text-[var(--panel)] shadow-[var(--shadow-soft)]">
             <BrandMark />
           </div>
-          <div>
-            <h1 className="font-display text-[1.35rem] font-semibold tracking-tight text-[var(--ink-strong)]">
+          <div className="min-w-0">
+            <h1 className="font-display text-[1.3rem] font-semibold leading-none tracking-tight text-[var(--ink-strong)]">
               protocols
             </h1>
-            <p className="text-[11px] tracking-wide text-[var(--ink-muted)]">
-              by CodeByToma
+            <p className="mt-1 truncate text-[11px] tracking-wide text-[var(--ink-muted)]">
+              by CodeByToma · voir comment Internet fonctionne
             </p>
           </div>
         </div>
 
-        <div className="mx-2 hidden min-w-0 flex-1 items-center gap-5 md:flex lg:mx-8">
-          <div className="min-w-0 rounded-2xl bg-[var(--panel)] px-4 py-2 shadow-[var(--shadow-soft)]">
-            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-              Scénario
-            </p>
-            <p className="truncate text-sm font-semibold text-[var(--ink-strong)]">
-              {ex.protocol.name}
-              <span className="ml-2 font-normal text-[var(--ink-muted)]">
-                {formatStepTitle(ex.step.title)}
-              </span>
-            </p>
-            <div className="mt-1.5 flex items-center gap-1.5">
-              {stepDots.map((d, i) => (
-                <span
-                  key={i}
-                  className={`h-1 rounded-full transition-all ${
-                    d.active
-                      ? "w-6 bg-[var(--accent)]"
-                      : d.done
-                        ? "w-3 bg-[var(--good)]"
-                        : "w-3 bg-[var(--bg-deep)]"
-                  }`}
-                />
-              ))}
-              <span className="ml-1 font-mono text-[10px] text-[var(--ink-muted)]">
-                {ex.stepIndex + 1}/{ex.protocol.steps.length}
+        <div className="mx-auto hidden min-w-0 max-w-xl flex-1 items-center justify-center md:flex">
+          <div className="flex w-full max-w-md flex-col gap-1.5 rounded-2xl bg-[var(--panel)]/90 px-4 py-2.5 ring-1 ring-[var(--line-soft)] backdrop-blur">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="truncate text-sm font-semibold text-[var(--ink-strong)]">
+                {ex.protocol.name}
+                <span className="ml-2 font-normal text-[var(--ink-muted)]">
+                  {formatStepTitle(ex.step.title)}
+                </span>
+              </p>
+              <span className="shrink-0 font-mono text-[10px] text-[var(--ink-muted)]">
+                L{osi}
               </span>
             </div>
-          </div>
-
-          <div className="hidden shrink-0 rounded-2xl bg-[var(--panel)] px-3 py-2 shadow-[var(--shadow-soft)] xl:block">
-            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-              OSI
-            </p>
-            <div className="mt-1.5 flex gap-0.5">
-              {Array.from({ length: 7 }, (_, i) => {
-                const layer = i + 1;
-                const on = layer === osi;
-                return (
-                  <span
-                    key={layer}
-                    className={`grid h-6 w-6 place-items-center rounded-md font-mono text-[10px] font-semibold ${
-                      on
-                        ? "bg-[var(--accent)] text-[var(--panel)]"
-                        : "text-[var(--ink-muted)]"
-                    }`}
-                  >
-                    {layer}
-                  </span>
-                );
-              })}
+            <div className="flex items-center gap-1">
+              {stepDots.map((d, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => ex.goToStep(i)}
+                  className={`h-1.5 rounded-full transition-all ${
+                    d.active
+                      ? "w-7 bg-[var(--accent)]"
+                      : d.done
+                        ? "w-3.5 bg-[var(--good)]/80 hover:bg-[var(--good)]"
+                        : "w-3.5 bg-[var(--bg-deep)] hover:bg-[var(--ink-muted)]"
+                  }`}
+                  aria-label={`Aller à l’étape ${i + 1}`}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -133,7 +123,7 @@ export function ExplorerShell() {
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="grid h-9 w-9 place-items-center rounded-full bg-[var(--panel)] text-[var(--ink-soft)] shadow-[var(--shadow-soft)] transition hover:text-[var(--accent)]"
+            className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--panel)] text-[var(--ink-soft)] ring-1 ring-[var(--line-soft)] transition hover:text-[var(--accent)]"
             aria-label={theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"}
             title={theme === "dark" ? "Mode clair" : "Mode sombre"}
           >
@@ -141,16 +131,38 @@ export function ExplorerShell() {
           </button>
           <a
             href="https://codebytoma.fr"
-            className="rounded-full bg-[var(--ink-strong)] px-3.5 py-2 text-xs font-medium text-[var(--panel)] transition hover:bg-[var(--accent)]"
+            className="hidden rounded-xl bg-[var(--ink-strong)] px-3.5 py-2 text-xs font-medium text-[var(--panel)] transition hover:bg-[var(--accent)] sm:inline-flex"
           >
             codebytoma.fr
           </a>
         </div>
       </header>
 
-      {/* workspace with breathing room — not a flush IDE grid */}
-      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,20%)] gap-3 overflow-hidden p-3 pt-0 lg:grid-cols-[17.5rem_minmax(0,1fr)] xl:grid-cols-[17.5rem_minmax(0,1fr)_19rem] 2xl:grid-cols-[19rem_minmax(0,1fr)_21rem]">
-        <div className="shell-card relative hidden min-h-0 overflow-hidden lg:row-span-2 lg:block">
+      {ex.sidebarOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-[rgba(15,23,42,0.4)] backdrop-blur-[2px]"
+            aria-label="Fermer"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <ProtocolSidebar
+            open={ex.sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            protocols={ex.filteredProtocols}
+            activeId={ex.protocolId}
+            stepIndex={ex.stepIndex}
+            search={ex.search}
+            onSearch={ex.setSearch}
+            onSelectProtocol={ex.selectProtocol}
+            onSelectStep={ex.goToStep}
+            activeProtocol={ex.protocol}
+          />
+        </div>
+      )}
+
+      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden px-3 pb-3 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className="shell-card relative hidden min-h-0 lg:block">
           <ProtocolSidebar
             open
             permanent
@@ -166,50 +178,14 @@ export function ExplorerShell() {
           />
         </div>
 
-        <div className="lg:hidden">
-          <ProtocolSidebar
-            open={ex.sidebarOpen}
-            onClose={() => setSidebarOpen(false)}
-            protocols={ex.filteredProtocols}
-            activeId={ex.protocolId}
-            stepIndex={ex.stepIndex}
-            search={ex.search}
-            onSearch={ex.setSearch}
-            onSelectProtocol={ex.selectProtocol}
-            onSelectStep={ex.goToStep}
-            activeProtocol={ex.protocol}
-          />
-          {ex.sidebarOpen && (
-            <button
-              type="button"
-              className="absolute inset-0 z-20 bg-[rgba(11,43,134,0.25)]"
-              aria-label="Fermer"
-              onClick={() => setSidebarOpen(false)}
-            />
-          )}
-        </div>
-
-        <main className="shell-card relative flex min-h-0 min-w-0 flex-col overflow-hidden">
-          <div className="relative min-h-0 flex-1 overflow-hidden bg-[var(--stage)]">
-            {ex.view === "network" ? (
-              <NetworkScene
-                nodes={ex.protocol.nodes}
-                step={ex.step}
-                flyingPacket={ex.flyingPacket}
-                speed={ex.speed}
-              />
-            ) : (
-              <SequenceView
-                protocol={ex.protocol}
-                stepIndex={ex.stepIndex}
-                onSelectStep={ex.goToStep}
-              />
-            )}
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] bg-[var(--panel)] px-4 py-2.5">
-            <div className="flex items-center gap-4">
-              <div className="flex gap-4">
+        <div className="grid min-h-0 min-w-0 grid-rows-[minmax(16rem,1fr)_clamp(11rem,30vh,17rem)] gap-3">
+          <main className="shell-card relative flex min-h-0 min-w-0 flex-col">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--line-soft)] px-4 py-2.5">
+              <div
+                role="tablist"
+                aria-label="Vue"
+                className="flex items-center gap-1 rounded-full bg-[var(--bg)] p-1 ring-1 ring-[var(--line-soft)]"
+              >
                 {(
                   [
                     ["network", "Réseau"],
@@ -219,74 +195,73 @@ export function ExplorerShell() {
                   <button
                     key={id}
                     type="button"
+                    role="tab"
+                    aria-selected={ex.view === id}
                     onClick={() => ex.setView(id)}
-                    className={`relative pb-0.5 text-xs font-semibold tracking-wide transition ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                       ex.view === id
-                        ? "text-[var(--ink-strong)]"
+                        ? "bg-[var(--panel)] text-[var(--ink-strong)] shadow-sm ring-1 ring-[var(--line)]"
                         : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     }`}
                   >
                     {label}
-                    {ex.view === id && (
-                      <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[var(--accent)]" />
-                    )}
                   </button>
                 ))}
               </div>
-              <div className="hidden items-center gap-3 text-xs text-[var(--ink-soft)] md:flex">
+
+              <ul className="ml-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--ink-soft)]">
                 {legend.map((item) => (
-                  <span
-                    key={item.label}
-                    className="inline-flex items-center gap-1.5"
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ background: item.color }}
-                    />
+                  <li key={item.label} className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ background: item.color }} />
                     {item.label}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-            <PlaybackBar
-              playing={ex.playing}
-              speed={ex.speed}
-              canBack={ex.stepIndex > 0}
-              canForward={ex.stepIndex < ex.protocol.steps.length - 1}
-              onTogglePlay={ex.togglePlay}
-              onStep={ex.stepForward}
-              onBack={ex.stepBack}
-              onReset={ex.reset}
-              onSpeed={ex.setSpeed}
-            />
-          </div>
-        </main>
 
-        <aside className="shell-card hidden min-h-0 overflow-hidden xl:row-span-2 xl:flex xl:flex-col">
-          <div className="min-h-0 flex-1 overflow-hidden">
-            <DetailPanel protocol={ex.protocol} step={ex.step} />
-          </div>
-        </aside>
+            <div className="relative min-h-0 flex-1">
+              {ex.view === "network" ? (
+                <NetworkScene
+                  nodes={ex.protocol.nodes}
+                  step={ex.step}
+                  flyingPacket={ex.flyingPacket}
+                  speed={ex.speed}
+                />
+              ) : (
+                <SequenceView
+                  protocol={ex.protocol}
+                  stepIndex={ex.stepIndex}
+                  onSelectStep={ex.goToStep}
+                />
+              )}
+            </div>
 
-        <section className="shell-card min-h-0 overflow-hidden xl:col-start-2">
-          <PacketTable
+            <div className="flex shrink-0 justify-center border-t border-[var(--line-soft)] px-3 py-2.5">
+              <PlaybackBar
+                playing={ex.playing}
+                speed={ex.speed}
+                canBack={ex.stepIndex > 0}
+                canForward={ex.stepIndex < ex.protocol.steps.length - 1}
+                stepIndex={ex.stepIndex}
+                stepCount={ex.protocol.steps.length}
+                onTogglePlay={ex.togglePlay}
+                onStep={ex.stepForward}
+                onBack={ex.stepBack}
+                onReset={ex.reset}
+                onSpeed={ex.setSpeed}
+              />
+            </div>
+          </main>
+
+          <InfoPanel
+            protocol={ex.protocol}
+            step={ex.step}
+            stepIndex={ex.stepIndex}
             packets={ex.visiblePackets}
             flyingId={ex.flyingPacket?.id ?? null}
             nodes={ex.protocol.nodes}
-            legend={legend}
           />
-        </section>
-
-        <section className="shell-card xl:hidden">
-          <div className="max-h-32 overflow-y-auto px-4 py-3">
-            <p className="font-display text-sm font-semibold text-[var(--accent)]">
-              {formatStepTitle(ex.step.title)}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)]">
-              {ex.step.narrative}
-            </p>
-          </div>
-        </section>
+        </div>
       </div>
     </div>
   );

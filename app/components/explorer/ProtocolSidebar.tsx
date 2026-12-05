@@ -98,7 +98,7 @@ export function ProtocolSidebar({
                   {p.name}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-[var(--ink-strong)]">
+                  <span className="line-clamp-2 block break-words text-sm font-medium leading-snug text-[var(--ink-strong)]">
                     {p.fullName}
                   </span>
                   <span className="mt-0.5 block text-xs text-[var(--ink-muted)]">
