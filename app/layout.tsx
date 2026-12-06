@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Fraunces, Outfit, IBM_Plex_Mono } from "next/font/google";
 import { ThemeProvider } from "./components/explorer/theme";
+import { AUTHOR } from "@/lib/signature";
 import "./globals.css";
+
+/* ─── CodeByToma · https://codebytoma.fr ─── */
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -23,16 +26,18 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://protocols.codebytoma.fr"),
+  metadataBase: new URL(AUTHOR.project),
   title: "protocols | Voir comment Internet fonctionne",
   description:
     "Scène interactive : DNS, TCP, TLS, HTTP, WebSocket, QUIC… Paquets en vol, handshakes pas à pas.",
+  authors: [{ name: AUTHOR.name, url: AUTHOR.site }],
+  creator: AUTHOR.name,
   openGraph: {
-    title: "protocols | CodeByToma",
+    title: `protocols | ${AUTHOR.name}`,
     description:
       "Voir comment Internet fonctionne — protocoles animés, paquets en vol.",
-    url: "https://protocols.codebytoma.fr",
-    siteName: "CodeByToma",
+    url: AUTHOR.project,
+    siteName: AUTHOR.name,
     locale: "fr_FR",
     type: "website",
   },
@@ -48,6 +53,7 @@ export default function RootLayout({
       className={`${outfit.variable} ${fraunces.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[var(--bg)] text-[var(--ink)]">
+        {/* Built by CodeByToma — https://codebytoma.fr */}
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

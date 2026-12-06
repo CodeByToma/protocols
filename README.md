@@ -26,15 +26,15 @@ Paquets en vol, handshakes pas à pas, schémas animés — pour comprendre vrai
 
 <br />
 
-<img
-  src="./docs/preview.png"
-  alt="Protocols — explorateur HTTP avec schéma réseau, lecture pas à pas et explications"
-  width="920"
-/>
-
 </div>
 
-<br />
+<p align="center">
+  <img
+    src="./docs/preview.png"
+    alt="Protocols — catalogue, schéma réseau isométrique et panneau scénario (étapes, paquets, fiche)"
+    width="100%"
+  />
+</p>
 
 ## Pourquoi
 
@@ -44,6 +44,7 @@ Les protocoles, c’est souvent du texte abstrait : RFC, diagrammes figés, slid
 | | |
 | --- | --- |
 | **Schéma réseau** | Client → routeur → Internet → DNS / serveur, avec flèches et paquets en mouvement |
+| **Panneau scénario** | Toutes les étapes à droite, mises en avant pendant la lecture |
 | **Pas à pas** | Chaque étape d’un scénario (handshake, résolution, échange…) expliquée |
 | **Vue séquence** | Diagramme de messages pour suivre qui parle à qui |
 | **Fiche protocole** | Couche OSI, port, transport, format, référence RFC |
@@ -108,9 +109,9 @@ docker compose up --build
 
 ## Comment ça marche
 
-1. Choisis un protocole dans le catalogue.
+1. Choisis un protocole dans le **catalogue** (colonne de gauche).
 2. Lance la lecture (**Lancer**) ou avance **Pas à pas**.
-3. Suis les paquets sur le schéma, lis l’explication de l’étape, ouvre l’onglet **Paquets** pour le détail wire.
+3. Suis les paquets sur le schéma au centre ; à droite, le panneau **Scénario** suit l’étape active, avec les onglets **Étapes**, **Paquets** et **Fiche**.
 
 Raccourci clavier : `Espace` pour play / pause.
 

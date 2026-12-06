@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-
-const SITE_URL = "https://codebytoma.fr";
+import { AUTHOR } from "@/lib/signature";
 
 interface CodeByTomaLogoProps {
   /** Visual size in pixels (outer badge). */
@@ -14,13 +13,13 @@ interface CodeByTomaLogoProps {
 export function CodeByTomaLogo({ size = 40, className = "" }: CodeByTomaLogoProps) {
   return (
     <a
-      href={SITE_URL}
+      href={AUTHOR.site}
       target="_blank"
       rel="noopener noreferrer"
       className={`cbt-logo group relative inline-grid place-items-center ${className}`}
       style={{ width: size, height: size }}
-      title="CodeByToma"
-      aria-label="CodeByToma — ouvrir le site"
+      title={`${AUTHOR.name} — ${AUTHOR.site}`}
+      aria-label={`${AUTHOR.name} — ouvrir le site`}
     >
       <span className="cbt-logo-glow" aria-hidden />
       <span className="cbt-logo-disk">

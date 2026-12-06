@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { KIND_COLOR } from "@/lib/protocols/colors";
 import { formatStepTitle } from "@/lib/protocols/format";
+import { AUTHOR } from "@/lib/signature";
 import { CodeByTomaLogo } from "./CodeByTomaLogo";
 import { GitHubStars } from "./GitHubStars";
 import { InfoPanel } from "./InfoPanel";
@@ -72,7 +73,17 @@ export function ExplorerShell() {
               Protocols
             </h1>
             <p className="mt-1.5 truncate text-xs tracking-wide text-[var(--ink-muted)]">
-              by CodeByToma · voir comment Internet fonctionne
+              by{" "}
+              <a
+                href={AUTHOR.site}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--ink-soft)] underline-offset-2 transition hover:text-[var(--accent)] hover:underline"
+              >
+                {AUTHOR.name}
+              </a>
+              {" · "}
+              voir comment Internet fonctionne
             </p>
           </div>
         </div>
