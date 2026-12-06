@@ -39,10 +39,23 @@ export function StepDetails({ step, stepIndex, stepCount }: StepDetailsProps) {
   );
 }
 
-export function ProtocolDetails({ protocol }: { protocol: ProtocolDefinition }) {
+export function ProtocolDetails({
+  protocol,
+  stacked = false,
+}: {
+  protocol: ProtocolDefinition;
+  /** Single-column layout for narrow side panels. */
+  stacked?: boolean;
+}) {
   const { meta } = protocol;
   return (
-    <div className="grid gap-5 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div
+      className={
+        stacked
+          ? "grid gap-4 px-4 py-4"
+          : "grid gap-5 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      }
+    >
       <div className="min-w-0">
         <h2 className="break-words font-display text-lg font-semibold text-[var(--ink-strong)]">
           {protocol.name}
@@ -55,7 +68,13 @@ export function ProtocolDetails({ protocol }: { protocol: ProtocolDefinition }) 
         </p>
       </div>
 
-      <dl className="grid min-w-0 grid-cols-2 content-start gap-2 sm:grid-cols-3">
+      <dl
+        className={
+          stacked
+            ? "grid min-w-0 grid-cols-2 content-start gap-2"
+            : "grid min-w-0 grid-cols-2 content-start gap-2 sm:grid-cols-3"
+        }
+      >
         <MetaChip label="Couche" value={meta.layer} />
         <MetaChip label="Port" value={meta.port} />
         <MetaChip label="Transport" value={meta.transport} />

@@ -148,7 +148,7 @@ export function ExplorerShell() {
         </div>
       )}
 
-      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden px-3 pb-3 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="relative z-10 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden px-3 pb-3 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[15rem_minmax(0,1fr)_19rem] xl:grid-cols-[16rem_minmax(0,1fr)_21rem]">
         <div className="shell-card relative hidden min-h-0 lg:block">
           <ProtocolSidebar
             open
@@ -165,89 +165,90 @@ export function ExplorerShell() {
           />
         </div>
 
-        <div className="grid min-h-0 min-w-0 grid-rows-[minmax(18rem,1fr)_clamp(10rem,26vh,15rem)] gap-3">
-          <main className="shell-card relative flex min-h-0 min-w-0 flex-col">
-            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--line-soft)] px-4 py-2.5">
-              <div
-                role="tablist"
-                aria-label="Vue"
-                className="flex items-center gap-1 rounded-full bg-[var(--bg)] p-1 ring-1 ring-[var(--line-soft)]"
-              >
-                {(
-                  [
-                    ["network", "Réseau"],
-                    ["sequence", "Séquence"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={ex.view === id}
-                    onClick={() => ex.setView(id)}
-                    className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                      ex.view === id
-                        ? "bg-[var(--panel)] text-[var(--ink-strong)] shadow-sm ring-1 ring-[var(--line)]"
-                        : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <ul className="ml-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--ink-soft)]">
-                {legend.map((item) => (
-                  <li key={item.label} className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full" style={{ background: item.color }} />
-                    {item.label}
-                  </li>
-                ))}
-              </ul>
+        <main className="shell-card relative flex min-h-0 min-w-0 flex-col">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--line-soft)] px-4 py-2.5">
+            <div
+              role="tablist"
+              aria-label="Vue"
+              className="flex items-center gap-1 rounded-full bg-[var(--bg)] p-1 ring-1 ring-[var(--line-soft)]"
+            >
+              {(
+                [
+                  ["network", "Réseau"],
+                  ["sequence", "Séquence"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={ex.view === id}
+                  onClick={() => ex.setView(id)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    ex.view === id
+                      ? "bg-[var(--panel)] text-[var(--ink-strong)] shadow-sm ring-1 ring-[var(--line)]"
+                      : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
-            <div className="relative min-h-0 flex-1">
-              {ex.view === "network" ? (
-                <NetworkScene
-                  nodes={ex.protocol.nodes}
-                  step={ex.step}
-                  flyingPacket={ex.flyingPacket}
-                  speed={ex.speed}
-                  playing={ex.playing}
-                />
-              ) : (
-                <SequenceView
-                  protocol={ex.protocol}
-                  stepIndex={ex.stepIndex}
-                  onSelectStep={ex.goToStep}
-                />
-              )}
-            </div>
+            <ul className="ml-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--ink-soft)]">
+              {legend.map((item) => (
+                <li key={item.label} className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ background: item.color }} />
+                  {item.label}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            <div className="flex shrink-0 justify-center border-t border-[var(--line-soft)] px-3 py-2.5">
-              <PlaybackBar
-                playing={ex.playing}
+          <div className="relative min-h-0 flex-1">
+            {ex.view === "network" ? (
+              <NetworkScene
+                nodes={ex.protocol.nodes}
+                step={ex.step}
+                flyingPacket={ex.flyingPacket}
                 speed={ex.speed}
-                canBack={ex.stepIndex > 0}
-                canForward={ex.stepIndex < ex.protocol.steps.length - 1}
-                stepIndex={ex.stepIndex}
-                stepCount={ex.protocol.steps.length}
-                onTogglePlay={ex.togglePlay}
-                onStep={ex.stepForward}
-                onBack={ex.stepBack}
-                onReset={ex.reset}
-                onSpeed={ex.setSpeed}
+                playing={ex.playing}
               />
-            </div>
-          </main>
+            ) : (
+              <SequenceView
+                protocol={ex.protocol}
+                stepIndex={ex.stepIndex}
+                onSelectStep={ex.goToStep}
+              />
+            )}
+          </div>
 
+          <div className="flex shrink-0 justify-center border-t border-[var(--line-soft)] px-3 py-2.5">
+            <PlaybackBar
+              playing={ex.playing}
+              speed={ex.speed}
+              canBack={ex.stepIndex > 0}
+              canForward={ex.stepIndex < ex.protocol.steps.length - 1}
+              stepIndex={ex.stepIndex}
+              stepCount={ex.protocol.steps.length}
+              onTogglePlay={ex.togglePlay}
+              onStep={ex.stepForward}
+              onBack={ex.stepBack}
+              onReset={ex.reset}
+              onSpeed={ex.setSpeed}
+            />
+          </div>
+        </main>
+
+        <div className="flex h-full min-h-0 max-md:max-h-[min(42vh,22rem)]">
           <InfoPanel
             protocol={ex.protocol}
-            step={ex.step}
             stepIndex={ex.stepIndex}
             packets={ex.visiblePackets}
             flyingId={ex.flyingPacket?.id ?? null}
             nodes={ex.protocol.nodes}
+            playing={ex.playing}
+            onSelectStep={ex.goToStep}
           />
         </div>
       </div>
