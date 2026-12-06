@@ -12,6 +12,7 @@ interface NetworkSceneProps {
   step: ProtocolStep;
   flyingPacket: PacketEvent | null;
   speed?: number;
+  playing?: boolean;
 }
 
 export function NetworkScene({
@@ -19,6 +20,7 @@ export function NetworkScene({
   step,
   flyingPacket,
   speed = 0.5,
+  playing = false,
 }: NetworkSceneProps) {
   return (
     <div className="relative h-full min-h-0 w-full overflow-hidden">
@@ -27,6 +29,7 @@ export function NetworkScene({
         step={step}
         flyingPacket={flyingPacket}
         speed={speed}
+        playing={playing}
       />
     </div>
   );

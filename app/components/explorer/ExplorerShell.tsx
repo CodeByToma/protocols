@@ -213,6 +213,7 @@ export function ExplorerShell() {
                   step={ex.step}
                   flyingPacket={ex.flyingPacket}
                   speed={ex.speed}
+                  playing={ex.playing}
                 />
               ) : (
                 <SequenceView

@@ -240,6 +240,8 @@ interface IsometricNetworkProps {
   step: ProtocolStep;
   flyingPacket: PacketEvent | null;
   speed?: number;
+  /** When false, the in-flight packet freezes in place. */
+  playing?: boolean;
 }
 
 export function IsometricNetwork({
@@ -247,6 +249,7 @@ export function IsometricNetwork({
   step,
   flyingPacket,
   speed = 0.5,
+  playing = true,
 }: IsometricNetworkProps) {
   const uid = useId().replace(/:/g, "");
   const markerId = `arr-${uid}`;
@@ -306,24 +309,38 @@ export function IsometricNetwork({
   }, [step.highlight, route]);
 
   const [progress, setProgress] = useState<{ id: string; t: number } | null>(null);
+  const progressTRef = useRef(0);
   const packetT = flyingPacket && progress?.id === flyingPacket.id ? progress.t : 0;
 
+  // Reset flight progress when the packet identity changes.
   useEffect(() => {
-    if (!flyingPacket || !route) return;
+    progressTRef.current = 0;
+    if (!flyingPacket) {
+      setProgress(null);
+      return;
+    }
+    setProgress({ id: flyingPacket.id, t: 0 });
+  }, [flyingPacket?.id]);
+
+  // Animate only while playing; pause freezes the packet mid-route.
+  useEffect(() => {
+    if (!flyingPacket || !route || !playing) return;
     const id = flyingPacket.id;
     let raf = 0;
     const hops = Math.max(1, route.length - 1);
     const base = flyingPacket.lost ? 900 + hops * 420 : 1200 + hops * 560;
     const dur = Math.round(base / Math.max(0.25, speed));
+    const startT = progressTRef.current;
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / dur);
+      const t = Math.min(1, startT + (now - start) / dur);
+      progressTRef.current = t;
       setProgress({ id, t });
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [flyingPacket, route, speed]);
+  }, [flyingPacket, route, speed, playing]);
 
   const routePoints = useMemo(() => {
     if (!route) return null;
